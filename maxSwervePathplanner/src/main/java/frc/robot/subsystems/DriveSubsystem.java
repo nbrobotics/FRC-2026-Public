@@ -79,8 +79,8 @@ public class DriveSubsystem extends SubsystemBase {
                 this::getRobotRelativeSpeeds, // ChassisSpeeds supplier. MUST BE ROBOT RELATIVE
                 this::driveRobotRelative, // Method that will drive the robot given ROBOT RELATIVE ChassisSpeeds
                 new PPHolonomicDriveController( // HolonomicPathFollowerConfig, this should likely live in your Constants class
-                        new PIDConstants(2.0, 0.0125, 0.0525), // Translation PID constants
-                        new PIDConstants(0.15, 0.01, 0.05) // Rotation PID constants
+                        new PIDConstants(1.9, 0.0, 0.065), // Translation PID constants
+                        new PIDConstants(0.128, 0.0, 0.05) // Rotation PID constants
                 ),
                 config,
                 () -> {

@@ -7,6 +7,12 @@
         {
           "type": "path",
           "data": {
+            "pathName": "straightLine"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
             "pathName": "examplePath1"
           }
         },
