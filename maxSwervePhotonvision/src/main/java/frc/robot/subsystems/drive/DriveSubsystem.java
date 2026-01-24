@@ -4,6 +4,8 @@
 
 package frc.robot.subsystems.drive;
 
+import org.littletonrobotics.junction.AutoLogOutput;
+
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
@@ -129,6 +131,13 @@ public class DriveSubsystem extends SubsystemBase {
             m_rearLeft.getPosition(),
             m_rearRight.getPosition()
         });
+
+        poseEstimator.update(Rotation2d.fromDegrees(m_gyro.getAngle()), new SwerveModulePosition[] {
+          m_frontLeft.getPosition(),
+          m_frontRight.getPosition(),
+          m_rearLeft.getPosition(),
+          m_rearRight.getPosition()
+      });
   }
 
   /**
@@ -268,6 +277,17 @@ public SwerveModuleState[] getModuleStates(){
    */
   public double getTurnRate() {
     return m_gyro.getRate() * (DriveConstants.kGyroReversed ? -1.0 : 1.0);
+  }
+
+  /** Returns the latest estimated pose from the pose estimator. */
+  @AutoLogOutput(key = "EstimatedPose")
+  public Pose2d getVisPose() {
+    return poseEstimator.getEstimatedPosition();
+  }
+
+  /** Returns the latest estimated rotation from the pose estimator. */
+  public Rotation2d getRotation() {
+    return getPose().getRotation();
   }
 
   public void addVisionMeasurement(Pose2d visionRobotPoseMeters, double timestampSeconds, Matrix<N3, N1> visionMeasurementStdDevs) {

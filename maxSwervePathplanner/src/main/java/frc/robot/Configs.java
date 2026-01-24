@@ -21,7 +21,7 @@ public final class Configs {
             double drivingVelocityFeedForward = nominalVoltage / ModuleConstants.kDriveWheelFreeSpeedRps;
 
             drivingConfig
-                    .idleMode(IdleMode.kBrake)
+                    .idleMode(IdleMode.kCoast)
                     .smartCurrentLimit(50);
             drivingConfig.encoder
                     .positionConversionFactor(drivingFactor) // meters
@@ -34,7 +34,7 @@ public final class Configs {
                     .feedForward.kV(drivingVelocityFeedForward);
 
             turningConfig
-                    .idleMode(IdleMode.kBrake)
+                    .idleMode(IdleMode.kCoast)
                     .smartCurrentLimit(20);
 
             turningConfig.absoluteEncoder
