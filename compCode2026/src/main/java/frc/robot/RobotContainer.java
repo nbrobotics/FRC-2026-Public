@@ -5,17 +5,28 @@
 package frc.robot;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj.PS4Controller.Button;
 import frc.robot.Constants.OIConstants;
-import frc.robot.subsystems.DriveSubsystem;
+import frc.robot.subsystems.drive.DriveSubsystem;
+import frc.robot.subsystems.ShooterSubsystem;
+import frc.robot.subsystems.vision.Vision;
+import frc.robot.subsystems.vision.VisionIO;
+import frc.robot.subsystems.vision.VisionIOPhotonVision;
+import frc.robot.subsystems.vision.VisionIOPhotonVisionSim;
+import static frc.robot.subsystems.vision.VisionConstants.*;
+import frc.robot.Constants;
+import frc.robot.Commands.shootAndIntake;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.util.PathPlannerLogging;
@@ -29,9 +40,13 @@ import com.pathplanner.lib.util.PathPlannerLogging;
 public class RobotContainer {
   // The robot's subsystems
   private final DriveSubsystem m_robotDrive = new DriveSubsystem();
+  private final ShooterSubsystem m_shooter = new ShooterSubsystem();
+
+  private final Vision vision;
 
   // The driver's controller
   XboxController m_driverController = new XboxController(OIConstants.kDriverControllerPort);
+  XboxController m_operatorController = new XboxController(OIConstants.kOperatorControllerPort);
 
   private final SendableChooser<Command> autoChooser;
 
@@ -41,6 +56,32 @@ public class RobotContainer {
    * The container for the robot. Contains subsystems, OI devices, and commands.
    */
   public RobotContainer() {
+
+    switch (Constants.currentMode) {
+      case REAL:
+        // Real robot, instantiate hardware IO implementations
+        vision =
+        new Vision(
+        m_robotDrive::addVisionMeasurement,
+        new VisionIOPhotonVision(camera0Name, robotToCamera0),
+        new VisionIOPhotonVision(camera1Name, robotToCamera1));
+        break;
+
+      case SIM:
+        // Sim robot, instantiate physics sim IO implementations
+        vision =
+            new Vision(
+                m_robotDrive::addVisionMeasurement,
+                new VisionIOPhotonVisionSim(camera0Name, robotToCamera0, m_robotDrive::getVisPose),
+                new VisionIOPhotonVisionSim(camera1Name, robotToCamera1, m_robotDrive::getVisPose));
+        break;
+
+      default:
+        // Replayed robot, disable IO implementations
+        // (Use same number of dummy implementations as the real robot)
+        vision = new Vision(m_robotDrive::addVisionMeasurement, new VisionIO() {}, new VisionIO() {});
+        break;
+    }
     // Configure the button bindings
     configureButtonBindings();
 
@@ -76,7 +117,7 @@ public class RobotContainer {
                 -MathUtil.applyDeadband(m_driverController.getLeftY(), OIConstants.kDriveDeadband),
                 -MathUtil.applyDeadband(m_driverController.getLeftX(), OIConstants.kDriveDeadband),
                 -MathUtil.applyDeadband(m_driverController.getRightX(), OIConstants.kDriveDeadband),
-                false),
+                true),
             m_robotDrive));
 
              SmartDashboard.putData("Auto Chooser", autoChooser);
@@ -98,12 +139,57 @@ public class RobotContainer {
             m_robotDrive));
 
     new JoystickButton(m_driverController, XboxController.Button.kStart.value)
-        .onTrue(new InstantCommand(
+        .whileTrue(new InstantCommand(
             () -> m_robotDrive.zeroHeading(),
             m_robotDrive));
 
+    new JoystickButton(m_operatorController, XboxController.Button.kRightBumper.value)
+        .whileTrue(new RunCommand(
+            () -> m_shooter.runShooter1(),
+            m_shooter));
+     
+    new JoystickButton(m_operatorController, XboxController.Button.kLeftBumper.value)
+        .onTrue(new RunCommand(
+            () -> m_shooter.runShooter2(),
+            m_shooter));
 
+    new JoystickButton(m_operatorController, XboxController.Button.kA.value)
+        .whileTrue(new RunCommand(
+            () -> m_shooter.runFeeders(),
+            m_shooter));
     
+    new JoystickButton(m_operatorController, XboxController.Button.kB.value)
+        .whileTrue(new RunCommand(
+            () -> m_shooter.stopFeeders(),
+            m_shooter));
+
+    new JoystickButton(m_operatorController, XboxController.Button.kX.value)
+        .whileTrue(new RunCommand(
+            () -> m_shooter.reverseFeeders(),
+            m_shooter));
+        
+     new JoystickButton(m_operatorController, XboxController.Button.kY.value)
+        .whileTrue(new RunCommand(
+            () -> m_shooter.stopShooter(),
+            m_shooter));
+
+    new Trigger(() -> m_operatorController.getRightTriggerAxis() > 0.5)
+        .whileTrue(new shootAndIntake(m_shooter));
+
+    // @SuppressWarnings("resource")
+    // PIDController aimController = new PIDController(0.2, 0.0, 0.0);
+    // aimController.enableContinuousInput(-Math.PI, Math.PI);
+
+    // new JoystickButton(m_driverController, XboxController.Button.kA.value)
+    //     .whileTrue(
+    //         Commands.startRun(
+    //             () -> {
+    //                 aimController.reset();
+    //             },
+    //             () -> {
+    //                 m_robotDrive.drive(0.0, 0.0, aimController.calculate(vision.getTargetX(0).getRadians()), false);
+    //             },
+    //             m_robotDrive));
   }
 
   /**

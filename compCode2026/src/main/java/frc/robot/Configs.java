@@ -6,6 +6,7 @@ import com.revrobotics.spark.config.AbsoluteEncoderConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 
 import frc.robot.Constants.ModuleConstants;
+import frc.robot.Constants.ShooterConstants;
 
 public final class Configs {
     public static final class MAXSwerveModule {
@@ -21,7 +22,7 @@ public final class Configs {
             double drivingVelocityFeedForward = nominalVoltage / ModuleConstants.kDriveWheelFreeSpeedRps;
 
             drivingConfig
-                    .idleMode(IdleMode.kCoast)
+                    .idleMode(IdleMode.kBrake)
                     .smartCurrentLimit(50);
             drivingConfig.encoder
                     .positionConversionFactor(drivingFactor) // meters
@@ -34,7 +35,7 @@ public final class Configs {
                     .feedForward.kV(drivingVelocityFeedForward);
 
             turningConfig
-                    .idleMode(IdleMode.kCoast)
+                    .idleMode(IdleMode.kBrake)
                     .smartCurrentLimit(20);
 
             turningConfig.absoluteEncoder
@@ -57,6 +58,83 @@ public final class Configs {
                     // longer route.
                     .positionWrappingEnabled(true)
                     .positionWrappingInputRange(0, turningFactor);
+        }
+    }
+
+    public static final class shooterSubsystem {
+        public static final SparkMaxConfig shooter1Config = new SparkMaxConfig();
+        public static final SparkMaxConfig shooter2Config = new SparkMaxConfig();
+        public static final SparkMaxConfig backFeederConfig = new SparkMaxConfig();
+        public static final SparkMaxConfig frontFeederConfig = new SparkMaxConfig();
+
+        static {
+                
+                shooter1Config
+                        .idleMode(IdleMode.kCoast)
+                        .smartCurrentLimit(40);
+
+                shooter1Config.closedLoop
+                        .feedbackSensor(FeedbackSensor.kPrimaryEncoder)
+                        .pid(ShooterConstants.shooterP,
+                             ShooterConstants.shooterI,
+                             ShooterConstants.shooterD)
+                        .outputRange(-1, 1);
+
+                shooter1Config.closedLoop.maxMotion
+                        .cruiseVelocity(ShooterConstants.shooterMaxVelo)
+                        .maxAcceleration(ShooterConstants.shooterMaxAccel)
+                        .allowedProfileError(ShooterConstants.shooterAllowedErr)
+                        .cruiseVelocity(ShooterConstants.shooterMaxVelo)
+                        .maxAcceleration(ShooterConstants.shooterMaxAccel)
+                        .allowedProfileError(ShooterConstants.shooterAllowedErr);
+
+                shooter2Config
+                        .idleMode(IdleMode.kCoast)
+                        .smartCurrentLimit(40);
+
+                shooter2Config.closedLoop
+                        .feedbackSensor(FeedbackSensor.kPrimaryEncoder)
+                        .pid(ShooterConstants.shooterP,
+                             ShooterConstants.shooterI,
+                             ShooterConstants.shooterD)
+                        .outputRange(-1, 1);
+
+                shooter2Config.closedLoop.maxMotion
+                        .cruiseVelocity(ShooterConstants.shooterMaxVelo)
+                        .maxAcceleration(ShooterConstants.shooterMaxAccel)
+                        .allowedProfileError(ShooterConstants.shooterAllowedErr)
+                        .cruiseVelocity(ShooterConstants.shooterMaxVelo)
+                        .maxAcceleration(ShooterConstants.shooterMaxAccel)
+                        .allowedProfileError(ShooterConstants.shooterAllowedErr);
+
+                backFeederConfig
+                        .idleMode(IdleMode.kBrake)
+                        .smartCurrentLimit(30);
+
+                backFeederConfig.closedLoop
+                        .feedbackSensor(FeedbackSensor.kPrimaryEncoder)
+                        .pid(0.8, 0.0, 0.0)
+                        .outputRange(-1, 1);
+
+                frontFeederConfig
+                        .idleMode(IdleMode.kBrake)
+                        .smartCurrentLimit(30);
+
+                frontFeederConfig.closedLoop
+                        .feedbackSensor(FeedbackSensor.kPrimaryEncoder)
+                        .pid(0.8, 0.0, 0.0)
+                        .outputRange(-1, 1);
+
+
+
+
+
+
+
+
+
+
+
         }
     }
 }
