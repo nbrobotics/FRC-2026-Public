@@ -1,6 +1,7 @@
 package frc.robot;
 
 import com.revrobotics.spark.config.SparkMaxConfig;
+import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.FeedbackSensor;
 import com.revrobotics.spark.config.AbsoluteEncoderConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
@@ -78,15 +79,21 @@ public final class Configs {
                         .pid(ShooterConstants.shooterP,
                              ShooterConstants.shooterI,
                              ShooterConstants.shooterD)
-                        .outputRange(-1, 1);
+                        .outputRange(-1, 1)
+
+                        .p(ShooterConstants.shooterP, ClosedLoopSlot.kSlot1)
+                        .i(ShooterConstants.shooterI, ClosedLoopSlot.kSlot1)
+                        .d(ShooterConstants.shooterD, ClosedLoopSlot.kSlot1)
+                        .feedForward.kV(12.0/5767, ClosedLoopSlot.kSlot1);
 
                 shooter1Config.closedLoop.maxMotion
                         .cruiseVelocity(ShooterConstants.shooterMaxVelo)
                         .maxAcceleration(ShooterConstants.shooterMaxAccel)
                         .allowedProfileError(ShooterConstants.shooterAllowedErr)
-                        .cruiseVelocity(ShooterConstants.shooterMaxVelo)
-                        .maxAcceleration(ShooterConstants.shooterMaxAccel)
-                        .allowedProfileError(ShooterConstants.shooterAllowedErr);
+                        
+                        .cruiseVelocity(ShooterConstants.shooterMaxVelo, ClosedLoopSlot.kSlot1)
+                        .maxAcceleration(ShooterConstants.shooterMaxAccel, ClosedLoopSlot.kSlot1)
+                        .allowedProfileError(ShooterConstants.shooterAllowedErr, ClosedLoopSlot.kSlot1);
 
                 shooter2Config
                         .idleMode(IdleMode.kCoast)
@@ -97,15 +104,21 @@ public final class Configs {
                         .pid(ShooterConstants.shooterP,
                              ShooterConstants.shooterI,
                              ShooterConstants.shooterD)
-                        .outputRange(-1, 1);
+                        .outputRange(-1, 1)
+
+                        .p(ShooterConstants.shooterP, ClosedLoopSlot.kSlot1)
+                        .i(ShooterConstants.shooterI, ClosedLoopSlot.kSlot1)
+                        .d(ShooterConstants.shooterD, ClosedLoopSlot.kSlot1)
+                        .feedForward.kV(12.0/5767, ClosedLoopSlot.kSlot1);
 
                 shooter2Config.closedLoop.maxMotion
                         .cruiseVelocity(ShooterConstants.shooterMaxVelo)
                         .maxAcceleration(ShooterConstants.shooterMaxAccel)
                         .allowedProfileError(ShooterConstants.shooterAllowedErr)
-                        .cruiseVelocity(ShooterConstants.shooterMaxVelo)
-                        .maxAcceleration(ShooterConstants.shooterMaxAccel)
-                        .allowedProfileError(ShooterConstants.shooterAllowedErr);
+                        
+                        .cruiseVelocity(ShooterConstants.shooterMaxVelo, ClosedLoopSlot.kSlot1)
+                        .maxAcceleration(ShooterConstants.shooterMaxAccel, ClosedLoopSlot.kSlot1)
+                        .allowedProfileError(ShooterConstants.shooterAllowedErr, ClosedLoopSlot.kSlot1);
 
                 backFeederConfig
                         .idleMode(IdleMode.kBrake)

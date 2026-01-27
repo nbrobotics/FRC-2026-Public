@@ -5,6 +5,8 @@ import com.revrobotics.spark.SparkBase.ResetMode;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import com.revrobotics.RelativeEncoder;
+import com.revrobotics.spark.SparkClosedLoopController;
 import frc.robot.Configs;
 import frc.robot.Constants.ShooterConstants;
 
@@ -15,11 +17,18 @@ public class ShooterSubsystem extends SubsystemBase {
     private final SparkMax frontFeeder;
     private final SparkMax backFeeder;
 
-    // private final SparkClosedLoopController shooter1PID;
-    // private final SparkClosedLoopController shooter2PID;
+    private final SparkClosedLoopController shooter1PID;
+    private final SparkClosedLoopController shooter2PID;
+    private final SparkClosedLoopController backFeederPID;
+    private final SparkClosedLoopController frontFeederPID;
 
-    // private final RelativeEncoder shooter1Encoder;
-    // private final RelativeEncoder shooter2Encoder;
+    private final RelativeEncoder shooter1Encoder;
+    private final RelativeEncoder shooter2Encoder;
+    private final RelativeEncoder backFeederEncoder;
+    private final RelativeEncoder frontFeederEncoder;
+
+    private ShooterConstants.ShooterState currentState1;
+    private ShooterConstants.FeederState currentState2;
 
     @SuppressWarnings("removal")
     public ShooterSubsystem() {
@@ -36,7 +45,57 @@ public class ShooterSubsystem extends SubsystemBase {
                 PersistMode.kPersistParameters);
         frontFeeder.configure(Configs.shooterSubsystem.frontFeederConfig, ResetMode.kResetSafeParameters,
                 PersistMode.kPersistParameters);
-        
+
+        shooter1PID = shooterMotor1.getClosedLoopController();
+        shooter1Encoder = shooterMotor1.getEncoder();
+        shooter2PID = shooterMotor2.getClosedLoopController();
+        shooter2Encoder = shooterMotor2.getEncoder();
+        backFeederPID = backFeeder.getClosedLoopController();
+        backFeederEncoder = backFeeder.getEncoder();
+        frontFeederPID = frontFeeder.getClosedLoopController();
+        frontFeederEncoder = frontFeeder.getEncoder();
+
+    }
+
+    public void setShooterState(ShooterConstants.ShooterState shooterState) {
+        currentState1 = shooterState;
+
+        double targetRPM = shooterState.speedRpm;
+
+        shooter1PID.setSetpoint(targetRPM, SparkMax.ControlType.kMAXMotionVelocityControl);
+        shooter2PID.setSetpoint(targetRPM, SparkMax.ControlType.kMAXMotionVelocityControl);
+    }
+
+    public void setFeederState(ShooterConstants.FeederState feederState) {
+        currentState2 = feederState;
+
+        double targetRPM = feederState.speedRpm;
+
+        frontFeederPID.setSetpoint(targetRPM, SparkMax.ControlType.kMAXMotionVelocityControl);
+        backFeederPID.setSetpoint(targetRPM, SparkMax.ControlType.kMAXMotionVelocityControl);
+    }
+
+    public ShooterConstants.ShooterState getCurrentShooterState() {
+        return currentState1;
+    }
+
+    public ShooterConstants.FeederState getCurrentFeederState() {
+        return currentState2;
+    }
+
+    public double getShooter1RPM() {
+        return shooter1Encoder.getVelocity();
+    }
+
+    public double getShooter2RPM() {
+        return shooter2Encoder.getVelocity();
+    }
+
+    public void resetEncoders() {
+        shooter1Encoder.setPosition(0);
+        shooter2Encoder.setPosition(0);
+        backFeederEncoder.setPosition(0);
+        frontFeederEncoder.setPosition(0);
     }
 
     public void runShooter1() {
@@ -60,7 +119,7 @@ public class ShooterSubsystem extends SubsystemBase {
     public void reverseFeeders() {
         backFeeder.set(-ShooterConstants.feederPower * 1.5);
         frontFeeder.set(ShooterConstants.feederPower * 1.5);
-        
+
     }
 
     public void stopShooter() {
@@ -73,4 +132,3 @@ public class ShooterSubsystem extends SubsystemBase {
         frontFeeder.set(0);
     }
 }
-

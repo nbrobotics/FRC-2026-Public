@@ -85,6 +85,38 @@ public final class Constants {
     public static final double shooterPower = 0.8;
     public static final double feederPower = 0.3;
 
+    public static final double PASSING = 2000;
+    public static final double SHORT_SHOT = 3000;
+    public static final double LONG_SHOT = 4000;
+    
+    // TODO: Add hood angles later if needed
+    public enum ShooterState {
+      PASSING(ShooterConstants.PASSING),
+      SHORT_SHOT(ShooterConstants.SHORT_SHOT),
+      LONG_SHOT(ShooterConstants.LONG_SHOT);
+
+      public final double speedRpm;
+
+      private ShooterState(double speedRpm) {
+        this.speedRpm = speedRpm;
+      }
+    }
+
+    public static final double FEEDING = 1000;
+    public static final double REVERSING = -1000;
+
+    public enum FeederState {
+      FEEDING(ShooterConstants.FEEDING),
+      REVERSING(ShooterConstants.REVERSING);
+
+      public final double speedRpm;
+
+      private FeederState(double speedRpm) {
+        this.speedRpm = speedRpm;
+      }
+    }
+
+
 
   }
 
