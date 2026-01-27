@@ -59,6 +59,18 @@ public class Vision extends SubsystemBase {
     return inputs[cameraIndex].latestTargetObservation.tx();
   }
 
+
+  // public double getDistanceToHub() {
+  //   if (inputs.length == 0 || inputs[0].poseObservations.isEmpty()) {
+  //   return 0.0; // no target
+  // }
+  // var observation = (VisionIO.PoseObservation) inputs[0].poseObservations.get(0);
+
+  // Pose3d robotPose3d = observation.pose();
+  //   return Math.hypot(4.03 - robotPose3d.getX(), 4.03 - robotPose3d.getY());
+
+  // }
+
   @Override
   public void periodic() {
     for (int i = 0; i < io.length; i++) {

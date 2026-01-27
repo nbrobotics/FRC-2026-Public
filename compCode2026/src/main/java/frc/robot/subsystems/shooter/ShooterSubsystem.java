@@ -1,14 +1,17 @@
-package frc.robot.subsystems;
+package frc.robot.subsystems.shooter;
 
 import com.revrobotics.spark.SparkBase.PersistMode;
 import com.revrobotics.spark.SparkBase.ResetMode;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
+
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.SparkClosedLoopController;
 import frc.robot.Configs;
 import frc.robot.Constants.ShooterConstants;
+import frc.robot.Constants.ShooterConstants.ShooterState;
 
 public class ShooterSubsystem extends SubsystemBase {
 
@@ -75,6 +78,10 @@ public class ShooterSubsystem extends SubsystemBase {
         backFeederPID.setSetpoint(targetRPM, SparkMax.ControlType.kMAXMotionVelocityControl);
     }
 
+    public void setVisionRPM(double rpm) {
+        ShooterState.VISION.setRPM(MathUtil.clamp(rpm, 0, ShooterConstants.shooterMaxVelo));
+}
+
     public ShooterConstants.ShooterState getCurrentShooterState() {
         return currentState1;
     }
@@ -82,6 +89,7 @@ public class ShooterSubsystem extends SubsystemBase {
     public ShooterConstants.FeederState getCurrentFeederState() {
         return currentState2;
     }
+    
 
     public double getShooter1RPM() {
         return shooter1Encoder.getVelocity();
@@ -89,6 +97,12 @@ public class ShooterSubsystem extends SubsystemBase {
 
     public double getShooter2RPM() {
         return shooter2Encoder.getVelocity();
+    }
+
+    public boolean shooterAtSpeed() {
+        double error1 = Math.abs(getShooter1RPM() - currentState1.speedRpm);
+        double error2 = Math.abs(getShooter2RPM() - currentState1.speedRpm);
+        return error1 < ShooterConstants.shooterAllowedErr  && error2 < ShooterConstants.shooterAllowedErr;
     }
 
     public void resetEncoders() {

@@ -80,11 +80,12 @@ public final class Constants {
 
     public static final double shooterMaxVelo = 3500;
     public static final double shooterMaxAccel = 1000;
-    public static final double shooterAllowedErr = 1;
+    public static final double shooterAllowedErr = 50;
 
     public static final double shooterPower = 0.8;
     public static final double feederPower = 0.3;
 
+    public static final double IDLE = 0.0;
     public static final double PASSING = 2000;
     public static final double SHORT_SHOT = 3000;
     public static final double LONG_SHOT = 4000;
@@ -93,15 +94,26 @@ public final class Constants {
     public enum ShooterState {
       PASSING(ShooterConstants.PASSING),
       SHORT_SHOT(ShooterConstants.SHORT_SHOT),
-      LONG_SHOT(ShooterConstants.LONG_SHOT);
+      LONG_SHOT(ShooterConstants.LONG_SHOT),
+      VISION(0.0),
+      IDLE(ShooterConstants.IDLE);
 
-      public final double speedRpm;
+      public double speedRpm;
 
-      private ShooterState(double speedRpm) {
+      ShooterState(double speedRpm) {
         this.speedRpm = speedRpm;
+      }
+
+      public double getSpeedRpm() {
+        return speedRpm;
+      }
+
+      public void setRPM(double rpm) {
+        this.speedRpm = rpm;
       }
     }
 
+  
     public static final double FEEDING = 1000;
     public static final double REVERSING = -1000;
 

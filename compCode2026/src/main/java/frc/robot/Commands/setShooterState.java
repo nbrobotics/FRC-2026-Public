@@ -1,7 +1,7 @@
 package frc.robot.Commands;
 
-import frc.robot.subsystems.ShooterSubsystem;
 import frc.robot.Constants.ShooterConstants;
+import frc.robot.subsystems.shooter.ShooterSubsystem;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 
 public class setShooterState extends InstantCommand {
@@ -18,8 +18,16 @@ public class setShooterState extends InstantCommand {
 
     @Override
     public void initialize() {
-        m_shooter.setShooterState(targetShooterState);
-        m_shooter.setFeederState(targetFeederState);
+        if (m_shooter.shooterAtSpeed()) {
+            m_shooter.setShooterState(targetShooterState);
+            m_shooter.setFeederState(targetFeederState);
+        }
+    }
+
+    @Override
+    public void end(boolean interrupted) {
+        m_shooter.stopFeeders();
+        m_shooter.stopShooter();
     }
     
 }
