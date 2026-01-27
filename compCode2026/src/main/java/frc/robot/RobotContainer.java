@@ -21,6 +21,7 @@ import frc.robot.subsystems.vision.VisionIOPhotonVision;
 import frc.robot.subsystems.vision.VisionIOPhotonVisionSim;
 import static frc.robot.subsystems.vision.VisionConstants.*;
 import frc.robot.Commands.setShooterState;
+import frc.robot.Commands.shootAndIntake;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.RunCommand;
@@ -142,11 +143,32 @@ public class RobotContainer {
                         () -> m_robotDrive.zeroHeading(),
                         m_robotDrive));
 
-        // new Trigger(() -> m_operatorController.getRightTriggerAxis() > 0.5)
-        //         .whileTrue(new shootAndIntake(m_shooter));
+        new Trigger(() -> m_operatorController.getRightTriggerAxis() > 0.5)
+                .whileTrue(new shootAndIntake(m_shooter));
 
         new Trigger(() -> m_operatorController.getLeftTriggerAxis() > 0.5)
-                .whileTrue(new setShooterState(m_shooter, ShooterState.PASSING, FeederState.FEEDING));
+                .whileTrue(new setShooterState(m_shooter, ShooterState.LONG_SHOT));
+
+         new Trigger(() -> m_operatorController.getLeftTriggerAxis() == 0.0)
+                .whileTrue(new setShooterState(m_shooter, ShooterState.IDLE));
+
+        new Trigger(() -> m_operatorController.getLeftTriggerAxis() == 0.0)
+                .whileTrue(new RunCommand(
+                    () -> m_shooter.stopFeeders(),
+                    m_shooter
+                ));
+
+        new JoystickButton(m_driverController, Button.kR1.value)
+                .whileTrue(new RunCommand(
+                        () -> m_shooter.reverseFeeders(),
+                        m_shooter));
+
+
+
+        // new JoystickButton(m_operatorController, XboxController.Button.kA.value)
+        //         .whileTrue(new setShooterState(m_shooter, ShooterState.IDLE, FeederState.IDLE));
+
+        
 
         // @SuppressWarnings("resource")
         // PIDController aimController = new PIDController(0.2, 0.0, 0.0);

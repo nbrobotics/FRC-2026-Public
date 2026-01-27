@@ -1,33 +1,32 @@
 package frc.robot.Commands;
 
 import frc.robot.Constants.ShooterConstants;
+import frc.robot.Constants.ShooterConstants.FeederState;
+import frc.robot.Constants.ShooterConstants.ShooterState;
 import frc.robot.subsystems.shooter.ShooterSubsystem;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 
-public class setShooterState extends InstantCommand {
+public class setShooterState extends Command {
     private final ShooterSubsystem m_shooter;
     private final ShooterConstants.ShooterState targetShooterState;
-    private final ShooterConstants.FeederState targetFeederState;
 
-    public setShooterState(ShooterSubsystem m_shooter, ShooterConstants.ShooterState targetShooterState, ShooterConstants.FeederState targetFeederState) {
+    public setShooterState(ShooterSubsystem m_shooter, ShooterConstants.ShooterState targetShooterState) {
         this.m_shooter = m_shooter;
         this.targetShooterState = targetShooterState;
-        this.targetFeederState = targetFeederState;
         addRequirements(m_shooter);
     }
 
     @Override
     public void initialize() {
-        if (m_shooter.shooterAtSpeed()) {
-            m_shooter.setShooterState(targetShooterState);
-            m_shooter.setFeederState(targetFeederState);
-        }
-    }
-
-    @Override
-    public void end(boolean interrupted) {
-        m_shooter.stopFeeders();
-        m_shooter.stopShooter();
+          m_shooter.setShooterState(targetShooterState);
     }
     
+    @Override
+    public void execute() {
+        if(Math.abs(m_shooter.getShooter2RPM() - targetShooterState.speedRpm) < ShooterConstants.shooterAllowedErr) {
+            m_shooter.runFeeders();
+        }
+        
+    }
 }

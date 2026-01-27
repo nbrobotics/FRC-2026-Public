@@ -84,7 +84,7 @@ public final class Configs {
                         .p(ShooterConstants.shooterP, ClosedLoopSlot.kSlot1)
                         .i(ShooterConstants.shooterI, ClosedLoopSlot.kSlot1)
                         .d(ShooterConstants.shooterD, ClosedLoopSlot.kSlot1)
-                        .feedForward.kV(12.0/5767, ClosedLoopSlot.kSlot1);
+                        .feedForward.kV(ShooterConstants.shooterFF, ClosedLoopSlot.kSlot1);
 
                 shooter1Config.closedLoop.maxMotion
                         .cruiseVelocity(ShooterConstants.shooterMaxVelo)
@@ -109,7 +109,7 @@ public final class Configs {
                         .p(ShooterConstants.shooterP, ClosedLoopSlot.kSlot1)
                         .i(ShooterConstants.shooterI, ClosedLoopSlot.kSlot1)
                         .d(ShooterConstants.shooterD, ClosedLoopSlot.kSlot1)
-                        .feedForward.kV(12.0/5767, ClosedLoopSlot.kSlot1);
+                        .feedForward.kV(ShooterConstants.shooterFF, ClosedLoopSlot.kSlot1);
 
                 shooter2Config.closedLoop.maxMotion
                         .cruiseVelocity(ShooterConstants.shooterMaxVelo)
@@ -126,8 +126,24 @@ public final class Configs {
 
                 backFeederConfig.closedLoop
                         .feedbackSensor(FeedbackSensor.kPrimaryEncoder)
-                        .pid(0.8, 0.0, 0.0)
-                        .outputRange(-1, 1);
+                        .pid(ShooterConstants.feederP, 
+                             ShooterConstants.feederI, 
+                             ShooterConstants.feederD)
+                        .outputRange(-1, 1)
+
+                        .p(ShooterConstants.feederP, ClosedLoopSlot.kSlot1)
+                        .i(ShooterConstants.feederI, ClosedLoopSlot.kSlot1)
+                        .d(ShooterConstants.feederD, ClosedLoopSlot.kSlot1)
+                        .feedForward.kV(ShooterConstants.feederFF, ClosedLoopSlot.kSlot1);
+
+                 backFeederConfig.closedLoop.maxMotion
+                        .cruiseVelocity(ShooterConstants.feederMaxVelo)
+                        .maxAcceleration(ShooterConstants.feederMaxAccel)
+                        .allowedProfileError(ShooterConstants.feederAllowedErr)
+                        
+                        .cruiseVelocity(ShooterConstants.feederMaxVelo, ClosedLoopSlot.kSlot1)
+                        .maxAcceleration(ShooterConstants.feederMaxAccel, ClosedLoopSlot.kSlot1)
+                        .allowedProfileError(ShooterConstants.feederAllowedErr, ClosedLoopSlot.kSlot1);
 
                 frontFeederConfig
                         .idleMode(IdleMode.kBrake)
@@ -135,8 +151,24 @@ public final class Configs {
 
                 frontFeederConfig.closedLoop
                         .feedbackSensor(FeedbackSensor.kPrimaryEncoder)
-                        .pid(0.8, 0.0, 0.0)
-                        .outputRange(-1, 1);
+                        .pid(ShooterConstants.feederP, 
+                             ShooterConstants.feederI, 
+                             ShooterConstants.feederD)
+                        .outputRange(-1, 1)
+
+                        .p(ShooterConstants.feederP, ClosedLoopSlot.kSlot1)
+                        .i(ShooterConstants.feederI, ClosedLoopSlot.kSlot1)
+                        .d(ShooterConstants.feederD, ClosedLoopSlot.kSlot1)
+                        .feedForward.kV(ShooterConstants.feederFF, ClosedLoopSlot.kSlot1);
+
+                 frontFeederConfig.closedLoop.maxMotion
+                        .cruiseVelocity(ShooterConstants.feederMaxVelo)
+                        .maxAcceleration(ShooterConstants.feederMaxAccel)
+                        .allowedProfileError(ShooterConstants.feederAllowedErr)
+                        
+                        .cruiseVelocity(ShooterConstants.feederMaxVelo, ClosedLoopSlot.kSlot1)
+                        .maxAcceleration(ShooterConstants.feederMaxAccel, ClosedLoopSlot.kSlot1)
+                        .allowedProfileError(ShooterConstants.feederAllowedErr, ClosedLoopSlot.kSlot1);
 
 
 

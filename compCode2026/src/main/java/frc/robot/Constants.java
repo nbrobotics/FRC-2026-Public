@@ -74,13 +74,24 @@ public final class Constants {
     public static final int kBackFeederCanID = 13;
     public static final int kFrontFeederCanID = 14;
 
-    public static final double shooterP = 0.05;
+    public static final double shooterP = 0.0003;
     public static final double shooterI = 0.00;
-    public static final double shooterD = 0.00;
+    public static final double shooterD = 0.00005;
+    public static final double shooterFF = 1.4;
 
-    public static final double shooterMaxVelo = 3500;
-    public static final double shooterMaxAccel = 1000;
-    public static final double shooterAllowedErr = 50;
+    public static final double feederP = 0.0002;
+    public static final double feederI = 0.00;
+    public static final double feederD = 0.00;
+    public static final double feederFF = 1;
+
+
+    public static final double shooterMaxVelo = 9000;
+    public static final double shooterMaxAccel = 2000;
+    public static final double shooterAllowedErr = 5000;
+
+    public static final double feederMaxVelo = 3000;
+    public static final double feederMaxAccel = 500;
+    public static final double feederAllowedErr = 50;
 
     public static final double shooterPower = 0.8;
     public static final double feederPower = 0.3;
@@ -88,7 +99,7 @@ public final class Constants {
     public static final double IDLE = 0.0;
     public static final double PASSING = 2000;
     public static final double SHORT_SHOT = 3000;
-    public static final double LONG_SHOT = 4000;
+    public static final double LONG_SHOT = 9000;
     
     // TODO: Add hood angles later if needed
     public enum ShooterState {
@@ -116,10 +127,12 @@ public final class Constants {
   
     public static final double FEEDING = 1000;
     public static final double REVERSING = -1000;
+    public static final double IDLEFEED = 0.0;
 
     public enum FeederState {
       FEEDING(ShooterConstants.FEEDING),
-      REVERSING(ShooterConstants.REVERSING);
+      REVERSING(ShooterConstants.REVERSING),
+      IDLE(ShooterConstants.IDLEFEED);
 
       public final double speedRpm;
 

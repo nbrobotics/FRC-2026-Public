@@ -65,7 +65,7 @@ public class ShooterSubsystem extends SubsystemBase {
 
         double targetRPM = shooterState.speedRpm;
 
-        shooter1PID.setSetpoint(targetRPM, SparkMax.ControlType.kMAXMotionVelocityControl);
+        shooter1PID.setSetpoint(-targetRPM, SparkMax.ControlType.kMAXMotionVelocityControl);
         shooter2PID.setSetpoint(targetRPM, SparkMax.ControlType.kMAXMotionVelocityControl);
     }
 
@@ -74,7 +74,7 @@ public class ShooterSubsystem extends SubsystemBase {
 
         double targetRPM = feederState.speedRpm;
 
-        frontFeederPID.setSetpoint(targetRPM, SparkMax.ControlType.kMAXMotionVelocityControl);
+        frontFeederPID.setSetpoint(-targetRPM, SparkMax.ControlType.kMAXMotionVelocityControl);
         backFeederPID.setSetpoint(targetRPM, SparkMax.ControlType.kMAXMotionVelocityControl);
     }
 
@@ -100,9 +100,9 @@ public class ShooterSubsystem extends SubsystemBase {
     }
 
     public boolean shooterAtSpeed() {
-        double error1 = Math.abs(getShooter1RPM() - currentState1.speedRpm);
         double error2 = Math.abs(getShooter2RPM() - currentState1.speedRpm);
-        return error1 < ShooterConstants.shooterAllowedErr  && error2 < ShooterConstants.shooterAllowedErr;
+        return error2 < ShooterConstants.shooterAllowedErr;
+        
     }
 
     public void resetEncoders() {
