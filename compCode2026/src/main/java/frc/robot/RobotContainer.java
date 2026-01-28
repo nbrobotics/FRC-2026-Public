@@ -14,7 +14,6 @@ import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj.PS4Controller.Button;
 import frc.robot.Constants.OIConstants;
-import frc.robot.Constants.ShooterConstants.FeederState;
 import frc.robot.Constants.ShooterConstants.ShooterState;
 import frc.robot.subsystems.drive.DriveSubsystem;
 import frc.robot.subsystems.shooter.ShooterSubsystem;
@@ -62,11 +61,11 @@ public class RobotContainer {
                 new Vision(m_robotDrive::addVisionData,
                 new VisionIOPhotonVision(
                 "Front Camera",
-                new Transform3d( new Translation3d(0.2, 0.0, 0.8), new Rotation3d(0, Math.toRadians(20), Math.toRadians(0))),
+                new Transform3d(new Translation3d(0.2, 0.0, 0.8), new Rotation3d(0, Math.toRadians(20), Math.toRadians(0))),
                 m_robotDrive::getVisionParameters), 
              new VisionIOPhotonVision(
                 "Back Camera",
-                new Transform3d( new Translation3d(0.2, 0.0, 0.8), new Rotation3d(0, Math.toRadians(20), Math.toRadians(0))),
+                new Transform3d(new Translation3d(0.2, 0.0, 0.8), new Rotation3d(0, Math.toRadians(20), Math.toRadians(0))),
                 m_robotDrive::getVisionParameters));
                 break;
 

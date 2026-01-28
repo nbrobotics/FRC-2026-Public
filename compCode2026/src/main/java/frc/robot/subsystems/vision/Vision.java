@@ -11,12 +11,13 @@ import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
+import frc.robot.FieldConstants;
 import frc.robot.LimelightHelpers.PoseObservation;
 import frc.robot.subsystems.vision.VisionIO.VisionIOInputs;
 import frc.robot.subsystems.vision.VisionUtil.VisionData;
 import frc.robot.subsystems.vision.VisionUtil.VisionMeasurement;
 import frc.robot.subsystems.vision.VisionUtil.VisionMode;
-import frc.robot.utils.FieldConstants;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -176,7 +177,7 @@ public class Vision extends SubsystemBase {
 
     // Process detected AprilTags
     for (var tag : observation.rawFiducials()) {
-      FieldConstants.aprilTags
+      FieldConstants.AprilTagLayoutType.OFFICIAL.getLayout()
           .getTagPose(tag.id())
           .ifPresent(
               pose -> {

@@ -18,8 +18,9 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 import frc.robot.LimelightHelpers.PoseEstimate;
 import frc.robot.LimelightHelpers.PoseObservation;
+import frc.robot.FieldConstants;
 import frc.robot.Robot;
-import frc.robot.utils.FieldConstants;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -312,9 +313,9 @@ public class VisionUtil {
    */
   private static boolean invalidPose(Pose3d robotPose) {
     return robotPose.getMeasureX().lt(FIELD_MARGIN.unaryMinus())
-        || robotPose.getMeasureX().gt(FieldConstants.fieldLength.plus(FIELD_MARGIN))
+        || robotPose.getMeasureX().gt(Meters.of(FieldConstants.fieldLength).plus(FIELD_MARGIN))
         || robotPose.getMeasureY().lt(FIELD_MARGIN.unaryMinus())
-        || robotPose.getMeasureY().gt(FieldConstants.fieldWidth.plus(FIELD_MARGIN))
+        || robotPose.getMeasureY().gt(Meters.of(FieldConstants.fieldWidth).plus(FIELD_MARGIN))
         || robotPose.getMeasureZ().lt(Z_MARGIN.unaryMinus())
         || robotPose.getMeasureZ().gt(Z_MARGIN);
   }
