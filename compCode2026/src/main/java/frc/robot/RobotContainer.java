@@ -5,6 +5,9 @@
 package frc.robot;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
@@ -18,8 +21,6 @@ import frc.robot.subsystems.shooter.ShooterSubsystem;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionIO;
 import frc.robot.subsystems.vision.VisionIOPhotonVision;
-import frc.robot.subsystems.vision.VisionIOPhotonVisionSim;
-import static frc.robot.subsystems.vision.VisionConstants.*;
 import frc.robot.Commands.setShooterState;
 import frc.robot.Commands.shootAndIntake;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -42,8 +43,6 @@ public class RobotContainer {
     private final DriveSubsystem m_robotDrive = new DriveSubsystem();
     private final ShooterSubsystem m_shooter = new ShooterSubsystem();
 
-    private final Vision vision;
-
     // The driver's controller
     XboxController m_driverController = new XboxController(OIConstants.kDriverControllerPort);
     XboxController m_operatorController = new XboxController(OIConstants.kOperatorControllerPort);
@@ -60,26 +59,29 @@ public class RobotContainer {
         switch (Constants.currentMode) {
             case REAL:
                 // Real robot, instantiate hardware IO implementations
-                vision = new Vision(
-                        m_robotDrive::addVisionMeasurement,
-                        new VisionIOPhotonVision(camera0Name, robotToCamera0),
-                        new VisionIOPhotonVision(camera1Name, robotToCamera1));
+                new Vision(m_robotDrive::addVisionData,
+                new VisionIOPhotonVision(
+                "Front Camera",
+                new Transform3d( new Translation3d(0.2, 0.0, 0.8), new Rotation3d(0, Math.toRadians(20), Math.toRadians(0))),
+                m_robotDrive::getVisionParameters), 
+             new VisionIOPhotonVision(
+                "Back Camera",
+                new Transform3d( new Translation3d(0.2, 0.0, 0.8), new Rotation3d(0, Math.toRadians(20), Math.toRadians(0))),
+                m_robotDrive::getVisionParameters));
                 break;
 
             case SIM:
                 // Sim robot, instantiate physics sim IO implementations
-                vision = new Vision(
-                        m_robotDrive::addVisionMeasurement,
-                        new VisionIOPhotonVisionSim(camera0Name, robotToCamera0, m_robotDrive::getVisPose),
-                        new VisionIOPhotonVisionSim(camera1Name, robotToCamera1, m_robotDrive::getVisPose));
+               
                 break;
 
             default:
                 // Replayed robot, disable IO implementations
                 // (Use same number of dummy implementations as the real robot)
-                vision = new Vision(m_robotDrive::addVisionMeasurement, new VisionIO() {
-                }, new VisionIO() {
-                });
+                new Vision(
+            m_robotDrive::addVisionData,
+            new VisionIO() {},
+            new VisionIO() {});
                 break;
         }
         // Configure the button bindings
@@ -133,42 +135,42 @@ public class RobotContainer {
      * {@link JoystickButton}.
      */
     private void configureButtonBindings() {
+        // Set chassis to "X" when R1 is held
         new JoystickButton(m_driverController, Button.kR1.value)
                 .whileTrue(new RunCommand(
                         () -> m_robotDrive.setX(),
                         m_robotDrive));
 
+        // Zero heading when START is pressed
         new JoystickButton(m_driverController, XboxController.Button.kStart.value)
                 .whileTrue(new InstantCommand(
                         () -> m_robotDrive.zeroHeading(),
                         m_robotDrive));
 
+        // Basic shoot and intake command when right trigger is held
         new Trigger(() -> m_operatorController.getRightTriggerAxis() > 0.5)
                 .whileTrue(new shootAndIntake(m_shooter));
 
+        // Set shooter states when left trigger is held
         new Trigger(() -> m_operatorController.getLeftTriggerAxis() > 0.5)
                 .whileTrue(new setShooterState(m_shooter, ShooterState.LONG_SHOT));
 
-         new Trigger(() -> m_operatorController.getLeftTriggerAxis() == 0.0)
+        // Set shooter to IDLE when left trigger is released
+        new Trigger(() -> m_operatorController.getLeftTriggerAxis() == 0.0)
                 .whileTrue(new setShooterState(m_shooter, ShooterState.IDLE));
 
+        // Stop feeders when left trigger is released
         new Trigger(() -> m_operatorController.getLeftTriggerAxis() == 0.0)
                 .whileTrue(new RunCommand(
                     () -> m_shooter.stopFeeders(),
                     m_shooter
                 ));
 
+        // Reverse feeders when R1 is held
         new JoystickButton(m_driverController, Button.kR1.value)
                 .whileTrue(new RunCommand(
                         () -> m_shooter.reverseFeeders(),
                         m_shooter));
-
-
-
-        // new JoystickButton(m_operatorController, XboxController.Button.kA.value)
-        //         .whileTrue(new setShooterState(m_shooter, ShooterState.IDLE, FeederState.IDLE));
-
-        
 
         // @SuppressWarnings("resource")
         // PIDController aimController = new PIDController(0.2, 0.0, 0.0);
