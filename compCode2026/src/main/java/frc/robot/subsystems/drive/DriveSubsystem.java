@@ -10,8 +10,10 @@ import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
+import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.util.PathPlannerLogging;
 import com.studica.frc.AHRS;
+import edu.wpi.first.math.controller.PIDController;
 import com.studica.frc.AHRS.NavXComType;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 
@@ -23,6 +25,7 @@ import edu.wpi.first.hal.FRCNetComm.tResourceType;
 import edu.wpi.first.hal.HAL;
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
@@ -37,8 +40,10 @@ import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.robot.Constants;
 import frc.robot.Constants.DriveConstants;
+import frc.robot.Constants.DriveConstants.PathPlannerConstants;
 import frc.robot.Constants.Mode;
 import frc.robot.subsystems.vision.VisionUtil.VisionMeasurement;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
@@ -68,7 +73,10 @@ public class DriveSubsystem extends SubsystemBase {
    private final AHRS m_gyro = new AHRS(NavXComType.kMXP_SPI);
   // Create field instance
    private Field2d field = new Field2d();
-   
+
+   private final PIDController visionRotationPID =
+    new PIDController(  7, 0.0, 0.00);
+    
 
     private SwerveDrivePoseEstimator poseEstimator =
       new SwerveDrivePoseEstimator(DriveConstants.kDriveKinematics, 
@@ -125,6 +133,9 @@ public class DriveSubsystem extends SubsystemBase {
       }catch(Exception e){
         DriverStation.reportError("Failed to load PathPlanner config and configure AutoBuilder", e.getStackTrace());
       }
+
+    visionRotationPID.enableContinuousInput(-100, 100);
+  visionRotationPID.setTolerance(Math.toRadians(0));
   
    // Set up custom logging to add the current path to a field 2d widget
    PathPlannerLogging.setLogActivePathCallback((poses) -> field.getObject("path").setPoses(poses));
@@ -163,6 +174,7 @@ public class DriveSubsystem extends SubsystemBase {
     return m_odometry.getPoseMeters();
   }
 
+    
   /**
    * Resets the odometry to the specified pose.
    *
@@ -183,6 +195,15 @@ public class DriveSubsystem extends SubsystemBase {
   public AngularVelocity getGyroRate() {
     return gyroRate;
   }
+
+  public double calculateSnapOmega(double yawErrorRadians) {
+  return visionRotationPID.calculate(yawErrorRadians, 0.0);
+}
+
+public boolean atVisionTarget() {
+  return visionRotationPID.atSetpoint();
+}
+
 
 
 
@@ -251,6 +272,8 @@ public SwerveModuleState[] getModuleStates(){
     m_rearLeft.setDesiredState(new SwerveModuleState(0, Rotation2d.fromDegrees(-45)));
     m_rearRight.setDesiredState(new SwerveModuleState(0, Rotation2d.fromDegrees(45)));
   }
+
+  
 
   /**
    * Sets the swerve ModuleStates.

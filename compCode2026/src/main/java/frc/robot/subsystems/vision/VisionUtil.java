@@ -18,7 +18,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 import frc.robot.LimelightHelpers.PoseEstimate;
 import frc.robot.LimelightHelpers.PoseObservation;
-import frc.robot.FieldConstants;
+import frc.robot.util.FieldConstants;
 import frc.robot.Robot;
 
 import java.util.ArrayList;

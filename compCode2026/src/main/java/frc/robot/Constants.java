@@ -4,6 +4,8 @@
 
 package frc.robot;
 
+import com.pathplanner.lib.path.PathConstraints;
+
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
@@ -33,9 +35,7 @@ public final class Constants {
     // the robot, rather the allowed maximum speeds
     public static final double kMaxSpeedMetersPerSecond = 4.8;
     public static final double kMaxAngularSpeed = 2 * Math.PI; // radians per second
-
  
-
     // Chassis configuration
     public static final double kTrackWidth = Units.inchesToMeters(26.5);
     // Distance between centers of right and left wheels on robot
@@ -65,6 +65,14 @@ public final class Constants {
     public static final int kRearRightTurningCanId = 3;
 
     public static final boolean kGyroReversed = false;
+
+    public static class PathPlannerConstants {
+        public static final PathConstraints pathConstraints = new PathConstraints(3, 3, Units.degreesToRadians(360), Units.degreesToRadians(360));
+            public static final PathConstraints netConstraints = new PathConstraints(3, 4, Units.degreesToRadians(360), Units.degreesToRadians(360));
+            public static final double pathGenerationToleranceMeters = 0.011; // Technically it's anything larger than 0.01, but I'm adding .001 just to be safe
+            public static final double LEDpathToleranceMeters = 0.03;
+
+    }
   }
 
   public static final class ShooterConstants {

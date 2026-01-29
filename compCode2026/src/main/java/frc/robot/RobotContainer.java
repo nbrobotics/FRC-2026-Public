@@ -5,6 +5,7 @@
 package frc.robot;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
@@ -20,9 +21,12 @@ import frc.robot.subsystems.shooter.ShooterSubsystem;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionIO;
 import frc.robot.subsystems.vision.VisionIOPhotonVision;
+import frc.robot.Commands.SnapToVisionTarget;
 import frc.robot.Commands.setShooterState;
 import frc.robot.Commands.shootAndIntake;
+import frc.robot.Commands.SnapToVisionTarget;
 import edu.wpi.first.wpilibj2.command.Command;
+
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
@@ -41,12 +45,15 @@ public class RobotContainer {
     // The robot's subsystems
     private final DriveSubsystem m_robotDrive = new DriveSubsystem();
     private final ShooterSubsystem m_shooter = new ShooterSubsystem();
+    private final Vision vision;
 
     // The driver's controller
     XboxController m_driverController = new XboxController(OIConstants.kDriverControllerPort);
     XboxController m_operatorController = new XboxController(OIConstants.kOperatorControllerPort);
 
     private final SendableChooser<Command> autoChooser;
+
+   
 
     private final Field2d field;
 
@@ -58,26 +65,34 @@ public class RobotContainer {
         switch (Constants.currentMode) {
             case REAL:
                 // Real robot, instantiate hardware IO implementations
-                new Vision(m_robotDrive::addVisionData,
-                new VisionIOPhotonVision(
-                "Front Camera",
-                new Transform3d(new Translation3d(0.2, 0.0, 0.8), new Rotation3d(0, Math.toRadians(20), Math.toRadians(0))),
-                m_robotDrive::getVisionParameters), 
-             new VisionIOPhotonVision(
-                "Back Camera",
-                new Transform3d(new Translation3d(0.2, 0.0, 0.8), new Rotation3d(0, Math.toRadians(20), Math.toRadians(0))),
-                m_robotDrive::getVisionParameters));
-                break;
+               vision =
+                new Vision(
+                    m_robotDrive::addVisionData,
+                    new VisionIOPhotonVision(
+                        "frontCamera",
+                        new Transform3d(
+                            new Translation3d(0.0, 0.0, 0.0),
+                            new Rotation3d(0, Math.toRadians(0), Math.toRadians(0))
+                        ),
+                        m_robotDrive::getVisionParameters
+                    )
+                );
+            break;
 
             case SIM:
-                // Sim robot, instantiate physics sim IO implementations
+                 vision =
+                new Vision(
+                    m_robotDrive::addVisionData,
+                    new VisionIO() {}
+                );
+            break;
                
-                break;
+        
 
             default:
                 // Replayed robot, disable IO implementations
                 // (Use same number of dummy implementations as the real robot)
-                new Vision(
+                vision = new Vision(
             m_robotDrive::addVisionData,
             new VisionIO() {},
             new VisionIO() {});
@@ -109,6 +124,8 @@ public class RobotContainer {
             field.getObject("path").setPoses(poses);
         });
 
+    
+
         // Configure default commands
         m_robotDrive.setDefaultCommand(
                 // The left stick controls translation of the robot.
@@ -135,10 +152,10 @@ public class RobotContainer {
      */
     private void configureButtonBindings() {
         // Set chassis to "X" when R1 is held
-        new JoystickButton(m_driverController, Button.kR1.value)
-                .whileTrue(new RunCommand(
-                        () -> m_robotDrive.setX(),
-                        m_robotDrive));
+        // new JoystickButton(m_driverController, Button.kR1.value)
+        //         .whileTrue(new RunCommand(
+        //                 () -> m_robotDrive.setX(),
+        //                 m_robotDrive));
 
         // Zero heading when START is pressed
         new JoystickButton(m_driverController, XboxController.Button.kStart.value)
@@ -171,21 +188,18 @@ public class RobotContainer {
                         () -> m_shooter.reverseFeeders(),
                         m_shooter));
 
-        // @SuppressWarnings("resource")
-        // PIDController aimController = new PIDController(0.2, 0.0, 0.0);
-        // aimController.enableContinuousInput(-Math.PI, Math.PI);
+        new JoystickButton(m_driverController, Button.kR1.value) // Right bumper on Xbox = 6
+    .whileTrue(
+        new SnapToVisionTarget(
+            m_robotDrive,
+            vision,
+            () -> -m_driverController.getLeftX(), // Left stick Y
+            () -> -m_driverController.getLeftY()  // Left stick X
+        )
+    );
+            
 
-        // new JoystickButton(m_driverController, XboxController.Button.kA.value)
-        // .whileTrue(
-        // Commands.startRun(
-        // () -> {
-        // aimController.reset();
-        // },
-        // () -> {
-        // m_robotDrive.drive(0.0, 0.0,
-        // aimController.calculate(vision.getTargetX(0).getRadians()), false);
-        // },
-        // m_robotDrive));
+
     }
 
     /**

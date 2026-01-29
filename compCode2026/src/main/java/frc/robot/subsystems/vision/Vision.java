@@ -11,15 +11,17 @@ import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
-import frc.robot.FieldConstants;
 import frc.robot.LimelightHelpers.PoseObservation;
 import frc.robot.subsystems.vision.VisionIO.VisionIOInputs;
 import frc.robot.subsystems.vision.VisionUtil.VisionData;
 import frc.robot.subsystems.vision.VisionUtil.VisionMeasurement;
 import frc.robot.subsystems.vision.VisionUtil.VisionMode;
+import frc.robot.util.FieldConstants;
+import java.util.OptionalDouble;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
 
@@ -167,6 +169,34 @@ public class Vision extends SubsystemBase {
 
     return data;
   }
+
+  public OptionalDouble getBestTargetYawRadians() {
+  for (VisionIOInputs input : inputs) {
+    if (!input.connected) continue;
+
+    // Prefer MegaTag2 if available
+    var fiducials =
+        input.rawFiducialsMT2.length > 0
+            ? input.rawFiducialsMT2
+            : input.rawFiducialsMT1;
+
+    if (fiducials.length == 0) continue;
+
+    // Pick closest tag (or first, depending on your strategy)
+    var bestTag =
+        Arrays.stream(fiducials)
+            .min(Comparator.comparingDouble(f -> f.distToCamera()))
+            .orElse(null);
+
+    if (bestTag != null) {
+      // Limelight yaw is degrees; convert to radians
+      return OptionalDouble.of(Math.toRadians(bestTag.txnc()));
+    }
+  }
+
+  return OptionalDouble.empty();
+}
+
 
   private VisionData simObservation(int cameraIndex, PoseObservation observation) {
     Pose3d robotPose = observation.poseEstimate().pose();
