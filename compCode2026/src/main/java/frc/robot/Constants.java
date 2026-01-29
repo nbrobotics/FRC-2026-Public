@@ -67,7 +67,7 @@ public final class Constants {
     public static final boolean kGyroReversed = false;
 
     public static class PathPlannerConstants {
-        public static final PathConstraints pathConstraints = new PathConstraints(3, 3, Units.degreesToRadians(360), Units.degreesToRadians(360));
+        public static final PathConstraints pathConstraints = new PathConstraints(1, 1, Units.degreesToRadians(180), Units.degreesToRadians(180));
             public static final PathConstraints netConstraints = new PathConstraints(3, 4, Units.degreesToRadians(360), Units.degreesToRadians(360));
             public static final double pathGenerationToleranceMeters = 0.011; // Technically it's anything larger than 0.01, but I'm adding .001 just to be safe
             public static final double LEDpathToleranceMeters = 0.03;

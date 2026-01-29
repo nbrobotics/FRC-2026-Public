@@ -5,7 +5,6 @@
 package frc.robot;
 
 import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
@@ -21,10 +20,11 @@ import frc.robot.subsystems.shooter.ShooterSubsystem;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionIO;
 import frc.robot.subsystems.vision.VisionIOPhotonVision;
-import frc.robot.Commands.SnapToVisionTarget;
+import frc.robot.util.FieldConstants;
+import frc.robot.Commands.PathfindToVision;
+import frc.robot.Commands.TurnToVisionTarget;
 import frc.robot.Commands.setShooterState;
 import frc.robot.Commands.shootAndIntake;
-import frc.robot.Commands.SnapToVisionTarget;
 import edu.wpi.first.wpilibj2.command.Command;
 
 import edu.wpi.first.wpilibj2.command.InstantCommand;
@@ -183,21 +183,29 @@ public class RobotContainer {
                 ));
 
         // Reverse feeders when R1 is held
-        new JoystickButton(m_driverController, Button.kR1.value)
+        new JoystickButton(m_operatorController, Button.kR1.value)
                 .whileTrue(new RunCommand(
                         () -> m_shooter.reverseFeeders(),
                         m_shooter));
 
         new JoystickButton(m_driverController, Button.kR1.value) // Right bumper on Xbox = 6
     .whileTrue(
-        new SnapToVisionTarget(
+        new TurnToVisionTarget(
             m_robotDrive,
-            vision,
-            () -> -m_driverController.getLeftX(), // Left stick Y
-            () -> -m_driverController.getLeftY()  // Left stick X
+            vision
+        ));
+            
+    new JoystickButton(m_driverController, Button.kL1.value) // Left bumper on Xbox = 5
+    .onTrue(
+        PathfindToVision.create(
+            m_robotDrive,
+            FieldConstants.AprilTagLayoutType.OFFICIAL
+                .getLayout()
+                .getTagPose(26)
+                .get()
+                .toPose2d()
         )
     );
-            
 
 
     }
