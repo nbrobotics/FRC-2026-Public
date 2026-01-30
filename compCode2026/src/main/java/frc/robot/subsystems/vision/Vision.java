@@ -6,6 +6,7 @@
 
 package frc.robot.subsystems.vision;
 
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.Alert;
@@ -236,6 +237,37 @@ public OptionalDouble getTargetYawErrorRadians() {
 
   return OptionalDouble.empty();
 }
+
+public Pose2d getBestTagPose2d() {
+    for (VisionIOInputs input : inputs) {
+        if (!input.connected) continue;
+
+        var fiducials =
+            input.rawFiducialsMT2.length > 0
+                ? input.rawFiducialsMT2
+                : input.rawFiducialsMT1;
+
+        if (fiducials.length == 0) continue;
+
+        // Choose closest tag
+        var bestTag = fiducials[0];
+        double minDist = bestTag.distToCamera();
+        for (int i = 1; i < fiducials.length; i++) {
+            if (fiducials[i].distToCamera() < minDist) {
+                bestTag = fiducials[i];
+                minDist = fiducials[i].distToCamera();
+            }
+        }
+
+        // Return field-relative Pose2d of tag
+        var tagPoseOpt = FieldConstants.AprilTagLayoutType.OFFICIAL.getLayout().getTagPose(bestTag.id());
+        if (tagPoseOpt.isPresent()) {
+            return tagPoseOpt.get().toPose2d();
+        }
+    }
+    return null; // no valid tag
+}
+
 
 
 

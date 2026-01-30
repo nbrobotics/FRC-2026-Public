@@ -17,12 +17,14 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj.PS4Controller.Button;
 import frc.robot.Constants.OIConstants;
 import frc.robot.Constants.ShooterConstants.ShooterState;
+import frc.robot.Commands.PathFindToAnyVision;
 import frc.robot.subsystems.drive.DriveSubsystem;
 import frc.robot.subsystems.shooter.ShooterSubsystem;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionIO;
 import frc.robot.subsystems.vision.VisionIOPhotonVision;
 import frc.robot.util.FieldConstants;
+import frc.robot.Commands.AutoAlign;
 import frc.robot.Commands.PathfindToVision;
 import frc.robot.Commands.TurnToVisionTarget;
 import frc.robot.Commands.setShooterState;
@@ -190,24 +192,42 @@ public class RobotContainer {
                         () -> m_shooter.reverseFeeders(),
                         m_shooter));
 
-        new JoystickButton(m_driverController, Button.kR1.value) // Right bumper on Xbox = 6
+        new JoystickButton(m_driverController, Button.kL1.value) // Right bumper on Xbox = 6
     .whileTrue(
         new TurnToVisionTarget(
             m_robotDrive,
             vision
         ));
+
+        new JoystickButton(m_driverController, Button. kR1.value)
+        .onTrue(
+      new PathFindToAnyVision(
+          m_robotDrive,
+          vision,
+          0.5 // meters from target
+      )
+  );
             
-    new JoystickButton(m_driverController, Button.kL1.value) // Left bumper on Xbox = 5
-    .onTrue(
-        PathfindToVision.create(
-            m_robotDrive,
-            FieldConstants.AprilTagLayoutType.OFFICIAL
+    // new JoystickButton(m_driverController, Button.kL1.value) // Left bumper on Xbox = 5
+    // .onTrue(
+    //     PathfindToVision.create(
+    //         m_robotDrive,
+    //         FieldConstants.AprilTagLayoutType.OFFICIAL
+    //             .getLayout()
+    //             .getTagPose(26)
+    //             .get()
+    //             .toPose2d()
+    //     )
+    // );
+
+    new JoystickButton(m_driverController, Button.kR1.value) 
+        .onTrue(
+            new AutoAlign(m_robotDrive, vision, FieldConstants.AprilTagLayoutType.OFFICIAL
                 .getLayout()
-                .getTagPose(3)
+                .getTagPose(26)
                 .get()
-                .toPose2d()
-        )
-    );
+                .toPose2d())
+        );
     }
 
     /**
