@@ -7,6 +7,7 @@
 package frc.robot.subsystems.vision;
 
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -77,6 +78,7 @@ public class Vision extends SubsystemBase {
           new Alert(String.format("Vision camera %d is disconnected.", i), AlertType.kWarning);
     }
   }
+
 
   @Override
   public void periodic() {
@@ -170,11 +172,18 @@ public class Vision extends SubsystemBase {
     return data;
   }
 
-  public OptionalDouble getBestTargetYawRadians() {
+/**
+ * Computes yaw error to the best visible AprilTag using field geometry.
+ * Positive = target is to the left
+ * Negative = target is to the right
+ *
+ * Units: radians
+ */
+public OptionalDouble getTargetYawErrorRadians() {
   for (VisionIOInputs input : inputs) {
     if (!input.connected) continue;
 
-    // Prefer MegaTag2 if available
+    // Prefer MegaTag2, fallback to MegaTag1
     var fiducials =
         input.rawFiducialsMT2.length > 0
             ? input.rawFiducialsMT2
@@ -182,20 +191,53 @@ public class Vision extends SubsystemBase {
 
     if (fiducials.length == 0) continue;
 
-    // Pick closest tag (or first, depending on your strategy)
-    var bestTag =
-        Arrays.stream(fiducials)
-            .min(Comparator.comparingDouble(f -> f.distToCamera()))
-            .orElse(null);
+    // Use the vision-estimated robot pose
+    Pose3d robotPose3d =
+        input.poseEstimateMT2 != null && input.poseEstimateMT2.isValid()
+            ? input.poseEstimateMT2.pose()
+            : input.poseEstimateMT1.pose();
 
-    if (bestTag != null) {
-      // Limelight yaw is degrees; convert to radians
-      return OptionalDouble.of(Math.toRadians(bestTag.txnc()));
+    var robotPose2d = robotPose3d.toPose2d();
+
+    // Pick closest tag
+    var bestTag = fiducials[0];
+    double minDist = bestTag.distToCamera();
+
+    for (int i = 1; i < fiducials.length; i++) {
+      if (fiducials[i].distToCamera() < minDist) {
+        bestTag = fiducials[i];
+        minDist = fiducials[i].distToCamera();
+      }
     }
+
+    // Get tag field pose
+    var tagPoseOpt =
+        FieldConstants.AprilTagLayoutType.OFFICIAL
+            .getLayout()
+            .getTagPose(bestTag.id());
+
+    if (tagPoseOpt.isEmpty()) continue;
+
+    var tagPose2d = tagPoseOpt.get().toPose2d();
+
+    // Vector from robot → tag
+    double dx = tagPose2d.getX() - robotPose2d.getX();
+    double dy = tagPose2d.getY() - robotPose2d.getY();
+
+    // Angle robot must face to look at tag
+    Rotation2d targetHeading = new Rotation2d(dx, dy);
+
+    // Yaw error = target heading - robot heading
+    return OptionalDouble.of(
+         robotPose2d.getRotation().minus(targetHeading).getRadians()
+
+    );
   }
 
   return OptionalDouble.empty();
 }
+
+
 
 
   private VisionData simObservation(int cameraIndex, PoseObservation observation) {
