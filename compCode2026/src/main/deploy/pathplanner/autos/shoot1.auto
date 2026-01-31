@@ -27,6 +27,48 @@
           "data": {
             "name": "fireBall"
           }
+        },
+        {
+          "type": "wait",
+          "data": {
+            "waitTime": 5.0
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "stopBall"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "intakePath"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "shootPath2"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "alignToTarget"
+          }
+        },
+        {
+          "type": "wait",
+          "data": {
+            "waitTime": 0.5
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "fireBall"
+          }
         }
       ]
     }

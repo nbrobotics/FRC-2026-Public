@@ -8,24 +8,24 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 3.9368931694243314,
-        "y": 7.7276251683038835
+        "x": 3.4697574893009984,
+        "y": 7.4572753209700435
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 2.9522111269614832,
-        "y": 3.950898716119829
+        "x": 2.9910271041369465,
+        "y": 4.015592011412268
       },
       "prevControl": {
-        "x": 2.8262560507727037,
-        "y": 3.583518191298368
+        "x": 2.865072027948167,
+        "y": 3.6482114865908075
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "SHOOTHERE"
     }
   ],
   "rotationTargets": [],
