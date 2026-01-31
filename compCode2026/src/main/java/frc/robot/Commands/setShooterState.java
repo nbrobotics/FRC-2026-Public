@@ -1,11 +1,9 @@
 package frc.robot.Commands;
 
 import frc.robot.Constants.ShooterConstants;
-import frc.robot.Constants.ShooterConstants.FeederState;
 import frc.robot.Constants.ShooterConstants.ShooterState;
 import frc.robot.subsystems.shooter.ShooterSubsystem;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
 
 public class setShooterState extends Command {
     private final ShooterSubsystem m_shooter;

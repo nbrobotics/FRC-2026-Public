@@ -126,8 +126,8 @@ public class ShooterSubsystem extends SubsystemBase {
     }
 
     public void runFeeders() {
-        backFeeder.set(ShooterConstants.feederPower);
-        frontFeeder.set(-ShooterConstants.feederPower);
+        backFeeder.set(ShooterConstants.feederPower * 1.5);
+        frontFeeder.set(-ShooterConstants.feederPower * 1.5);
     }
 
     public void reverseFeeders() {

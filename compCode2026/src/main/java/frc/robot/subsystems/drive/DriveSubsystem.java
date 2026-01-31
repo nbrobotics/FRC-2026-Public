@@ -10,16 +10,22 @@ import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
+import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.util.PathPlannerLogging;
 import com.studica.frc.AHRS;
+import edu.wpi.first.math.controller.PIDController;
 import com.studica.frc.AHRS.NavXComType;
+import static edu.wpi.first.units.Units.RotationsPerSecond;
+
+import java.util.List;
+import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 
 import edu.wpi.first.hal.FRCNetComm.tInstances;
 import edu.wpi.first.hal.FRCNetComm.tResourceType;
 import edu.wpi.first.hal.HAL;
 import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
@@ -28,11 +34,18 @@ import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import frc.robot.Constants;
 import frc.robot.Constants.DriveConstants;
+import frc.robot.Constants.DriveConstants.PathPlannerConstants;
+import frc.robot.Constants.Mode;
+import frc.robot.subsystems.vision.VisionUtil.VisionMeasurement;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 public class DriveSubsystem extends SubsystemBase {
   // Create MAXSwerveModules
@@ -61,11 +74,20 @@ public class DriveSubsystem extends SubsystemBase {
   // Create field instance
    private Field2d field = new Field2d();
 
+   private final PIDController visionRotationPID =
+    new PIDController(  7, 0.0, 0.00);
+    
+
     private SwerveDrivePoseEstimator poseEstimator =
       new SwerveDrivePoseEstimator(DriveConstants.kDriveKinematics, 
       Rotation2d.fromDegrees(-m_gyro.getAngle()), 
       new SwerveModulePosition[] {m_frontLeft.getPosition(), m_frontRight.getPosition(), m_rearLeft.getPosition(), m_rearRight.getPosition()}, 
       new Pose2d());
+
+  private Trigger estimatorTrigger =
+      new Trigger(() -> poseEstimator != null).and(() -> Constants.currentMode == Mode.REPLAY);
+
+    public AngularVelocity gyroRate = RotationsPerSecond.of(0.0);
 
   // Odometry class for tracking robot pose
   SwerveDriveOdometry m_odometry = new SwerveDriveOdometry(
@@ -111,6 +133,9 @@ public class DriveSubsystem extends SubsystemBase {
       }catch(Exception e){
         DriverStation.reportError("Failed to load PathPlanner config and configure AutoBuilder", e.getStackTrace());
       }
+
+    visionRotationPID.enableContinuousInput(-100, 100);
+  visionRotationPID.setTolerance(Math.toRadians(0));
   
    // Set up custom logging to add the current path to a field 2d widget
    PathPlannerLogging.setLogActivePathCallback((poses) -> field.getObject("path").setPoses(poses));
@@ -149,6 +174,7 @@ public class DriveSubsystem extends SubsystemBase {
     return m_odometry.getPoseMeters();
   }
 
+    
   /**
    * Resets the odometry to the specified pose.
    *
@@ -165,6 +191,19 @@ public class DriveSubsystem extends SubsystemBase {
         },
         pose);
   }
+
+  public AngularVelocity getGyroRate() {
+    return gyroRate;
+  }
+
+  public double calculateSnapOmega(double yawErrorRadians) {
+  return visionRotationPID.calculate(yawErrorRadians, 0.0);
+}
+
+public boolean atVisionTarget() {
+  return visionRotationPID.atSetpoint();
+}
+
 
 
 
@@ -234,6 +273,8 @@ public SwerveModuleState[] getModuleStates(){
     m_rearRight.setDesiredState(new SwerveModuleState(0, Rotation2d.fromDegrees(45)));
   }
 
+  
+
   /**
    * Sets the swerve ModuleStates.
    *
@@ -290,8 +331,47 @@ public SwerveModuleState[] getModuleStates(){
     return getPose().getRotation();
   }
 
-  public void addVisionMeasurement(Pose2d visionRobotPoseMeters, double timestampSeconds, Matrix<N3, N1> visionMeasurementStdDevs) {
-    poseEstimator.addVisionMeasurement(
-        visionRobotPoseMeters, timestampSeconds, visionMeasurementStdDevs);
-}
+  /**
+   * Adds a vision measurement to the pose estimator.
+   *
+   * @param visionRobotPoseMeters The measured robot pose from vision
+   * @param timestampSeconds The timestamp of the measurement
+   * @param visionMeasurementStdDevs Standard deviation matrix for the measurement
+   */
+  public void addVisionMeasurement(
+      Pose2d visionRobotPoseMeters,
+      double timestampSeconds,
+      Matrix<N3, N1> visionMeasurementStdDevs) {
+    if (estimatorTrigger.getAsBoolean()) {
+      poseEstimator.addVisionMeasurement(
+          visionRobotPoseMeters, timestampSeconds, visionMeasurementStdDevs);
+    } else {
+      DriverStation.reportWarning(
+          "Tried to add vision measurement when pose estimator is null or not in replay mode",
+          false);
+    }
+  }
+
+  /**
+   * Adds a vision measurement to the pose estimator.
+   *
+   * @param visionPose The pose of the robot as measured by the vision camera.
+   * @param timestamp The timestamp of the vision measurement in seconds.
+   */
+  public void addVisionMeasurement(VisionMeasurement visionMeasurement) {
+    this.addVisionMeasurement(
+        visionMeasurement.poseEstimate().pose().toPose2d(),
+        visionMeasurement.poseEstimate().timestampSeconds(),
+        visionMeasurement.visionMeasurementStdDevs());
+  }
+
+  public void addVisionData(List<VisionMeasurement> visionData) {
+    visionData.forEach(this::addVisionMeasurement);
+  }
+
+ public VisionParameters getVisionParameters() {
+    return new VisionParameters(getPose(), getGyroRate());
+  }
+
+  public record VisionParameters(Pose2d robotPose, AngularVelocity gyroRate) {}
 }
