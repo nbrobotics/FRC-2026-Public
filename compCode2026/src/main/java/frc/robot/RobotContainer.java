@@ -37,6 +37,7 @@ import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.NamedCommands;
 import com.pathplanner.lib.util.PathPlannerLogging;
 
 /*
@@ -102,6 +103,9 @@ public class RobotContainer {
             new VisionIO() {});
                 break;
         }
+
+           NamedCommands.registerCommand("fireBall", new setShooterState(m_shooter, ShooterState.LONG_SHOT));
+           NamedCommands.registerCommand("alignToTarget", new TurnToVisionTarget(m_robotDrive, vision));
         // Configure the button bindings
         configureButtonBindings();
 
@@ -144,6 +148,8 @@ public class RobotContainer {
 
         SmartDashboard.putData("Auto Chooser", autoChooser);
     }
+
+    
 
     /**
      * Use this method to define your button->command mappings. Buttons can be
