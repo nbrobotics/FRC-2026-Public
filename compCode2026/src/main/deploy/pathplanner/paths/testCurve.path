@@ -3,29 +3,45 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 0.44211126960685365,
-        "y": 0.6515406562028021
+        "x": 2.0,
+        "y": 7.0
       },
       "prevControl": null,
       "nextControl": {
-        "x": 0.665182269268539,
-        "y": 0.8548837830130607
+        "x": 2.925932730498022,
+        "y": 6.892092965020573
       },
       "isLocked": false,
-      "linkedName": "stationLoad"
+      "linkedName": null
     },
     {
       "anchor": {
-        "x": 2.9910271041369465,
-        "y": 4.015592011412268
+        "x": 3.54922891566265,
+        "y": 6.078481927710843
       },
       "prevControl": {
-        "x": 1.7371911236392206,
-        "y": 3.178659517961373
+        "x": 3.5282589665242723,
+        "y": 6.595478530788208
+      },
+      "nextControl": {
+        "x": 3.5595873586385145,
+        "y": 5.823103157054145
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 2.0,
+        "y": 5.0
+      },
+      "prevControl": {
+        "x": 3.333229193163594,
+        "y": 5.307886417070432
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "SHOOTHERE"
+      "linkedName": null
     }
   ],
   "rotationTargets": [],
@@ -48,7 +64,7 @@
   "folder": null,
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 180.0
+    "rotation": 0.0
   },
   "useDefaultConstraints": true
 }
