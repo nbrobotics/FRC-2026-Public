@@ -7,7 +7,7 @@
         {
           "type": "path",
           "data": {
-            "pathName": "shootPath1"
+            "pathName": "shootFromStart"
           }
         },
         {
@@ -50,7 +50,7 @@
         {
           "type": "path",
           "data": {
-            "pathName": "stationPath"
+            "pathName": "stationFromShoot"
           }
         },
         {
@@ -62,7 +62,7 @@
         {
           "type": "path",
           "data": {
-            "pathName": "shootStation"
+            "pathName": "shootFromStation"
           }
         },
         {

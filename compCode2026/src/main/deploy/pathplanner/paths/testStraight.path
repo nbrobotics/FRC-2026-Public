@@ -4,28 +4,12 @@
     {
       "anchor": {
         "x": 2.0,
-        "y": 7.0
+        "y": 5.0
       },
       "prevControl": null,
       "nextControl": {
-        "x": 2.996490126973695,
-        "y": 7.129679329974726
-      },
-      "isLocked": false,
-      "linkedName": null
-    },
-    {
-      "anchor": {
-        "x": 4.0,
-        "y": 6.385288873038516
-      },
-      "prevControl": {
-        "x": 3.960439421699477,
-        "y": 6.985117547885949
-      },
-      "nextControl": {
-        "x": 4.034860428386603,
-        "y": 5.856725200260425
+        "x": 2.0,
+        "y": 5.25
       },
       "isLocked": false,
       "linkedName": null
@@ -33,11 +17,11 @@
     {
       "anchor": {
         "x": 2.0,
-        "y": 5.0
+        "y": 7.0
       },
       "prevControl": {
-        "x": 3.666863244430151,
-        "y": 4.858988560823884
+        "x": 2.0,
+        "y": 6.75
       },
       "nextControl": null,
       "isLocked": false,

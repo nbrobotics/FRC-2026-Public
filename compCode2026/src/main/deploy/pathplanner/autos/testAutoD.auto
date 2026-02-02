@@ -7,13 +7,13 @@
         {
           "type": "path",
           "data": {
-            "pathName": "examplePath1"
+            "pathName": "testCurve"
           }
         },
         {
           "type": "path",
           "data": {
-            "pathName": "examplePath2"
+            "pathName": "testStraight"
           }
         }
       ]
