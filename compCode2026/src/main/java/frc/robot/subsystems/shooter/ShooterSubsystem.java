@@ -80,7 +80,7 @@ public class ShooterSubsystem extends SubsystemBase {
 
     public void setVisionRPM(double rpm) {
         ShooterState.VISION.setRPM(MathUtil.clamp(rpm, 0, ShooterConstants.shooterMaxVelo));
-}
+    }
 
     public ShooterConstants.ShooterState getCurrentShooterState() {
         return currentState1;
@@ -89,7 +89,6 @@ public class ShooterSubsystem extends SubsystemBase {
     public ShooterConstants.FeederState getCurrentFeederState() {
         return currentState2;
     }
-    
 
     public double getShooter1RPM() {
         return shooter1Encoder.getVelocity();
@@ -102,7 +101,7 @@ public class ShooterSubsystem extends SubsystemBase {
     public boolean shooterAtSpeed() {
         double error2 = Math.abs(getShooter2RPM() - currentState1.speedRpm);
         return error2 < ShooterConstants.shooterAllowedErr;
-        
+
     }
 
     public void resetEncoders() {

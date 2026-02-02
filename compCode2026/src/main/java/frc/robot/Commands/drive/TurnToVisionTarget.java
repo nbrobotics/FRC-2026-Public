@@ -1,4 +1,4 @@
-package frc.robot.Commands;
+package frc.robot.Commands.drive;
 
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.MathUtil;
@@ -11,8 +11,7 @@ public class TurnToVisionTarget extends Command {
   private final DriveSubsystem drive;
   private final Vision vision;
 
-  private final PIDController yawPID =
-      new PIDController(3.5, 0.0, 0.25); // tune later
+  private final PIDController yawPID = new PIDController(3.5, 0.0, 0.25); // tune later
 
   public TurnToVisionTarget(DriveSubsystem drive, Vision vision) {
     this.drive = drive;
@@ -40,18 +39,16 @@ public class TurnToVisionTarget extends Command {
 
     double yawError = yawOpt.getAsDouble();
 
-    double omega =
-        yawPID.calculate(yawError, 0.0);
+    double omega = yawPID.calculate(yawError, 0.0);
 
     // Clamp rotation speed
     omega = MathUtil.clamp(omega, -3.0, 3.0);
 
     drive.drive(
-        0.0,   // no translation
+        0.0, // no translation
         0.0,
         omega,
-        true
-    );
+        true);
   }
 
   @Override

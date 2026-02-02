@@ -1,7 +1,6 @@
-package frc.robot.Commands;
+package frc.robot.Commands.shooter;
 
 import frc.robot.Constants.ShooterConstants;
-import frc.robot.Constants.ShooterConstants.ShooterState;
 import frc.robot.subsystems.shooter.ShooterSubsystem;
 import edu.wpi.first.wpilibj2.command.Command;
 
@@ -17,14 +16,14 @@ public class setShooterState extends Command {
 
     @Override
     public void initialize() {
-          m_shooter.setShooterState(targetShooterState);
+        m_shooter.setShooterState(targetShooterState);
     }
-    
+
     @Override
     public void execute() {
-        if(Math.abs(m_shooter.getShooter2RPM() - targetShooterState.speedRpm) < ShooterConstants.shooterAllowedErr) {
+        if (Math.abs(m_shooter.getShooter2RPM() - targetShooterState.speedRpm) < ShooterConstants.shooterAllowedErr) {
             m_shooter.runFeeders();
         }
-        
+
     }
 }

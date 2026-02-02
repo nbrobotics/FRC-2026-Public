@@ -8,7 +8,6 @@ package frc.robot.subsystems.vision;
 
 import static edu.wpi.first.units.Units.DegreesPerSecond;
 import static edu.wpi.first.units.Units.Meters;
-
 import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose3d;
@@ -20,37 +19,37 @@ import frc.robot.LimelightHelpers.PoseEstimate;
 import frc.robot.LimelightHelpers.PoseObservation;
 import frc.robot.util.FieldConstants;
 import frc.robot.Robot;
-
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Utility class for vision processing that provides different vision modes, measurement validation,
- * and data structures for vision measurements. Supports both MegaTag1 (MT1) and MegaTag2 (MT2)
+ * Utility class for vision processing that provides different vision modes,
+ * measurement validation,
+ * and data structures for vision measurements. Supports both MegaTag1 (MT1) and
+ * MegaTag2 (MT2)
  * vision systems.
  */
 public class VisionUtil {
-  public static final Distance FIELD_MARGIN =
-      Meters.of(0.5); // Meters beyond field boundaries to accept measurements
-  public static final Distance Z_MARGIN =
-      Meters.of(0.5); // Meters above/below field to accept measurements
-  public static final AngularVelocity MT2_SPIN_MAX =
-      DegreesPerSecond.of(40.0); // Maximum rotation speed for MT2 measurements
+  public static final Distance FIELD_MARGIN = Meters.of(0.5); // Meters beyond field boundaries to accept measurements
+  public static final Distance Z_MARGIN = Meters.of(0.5); // Meters above/below field to accept measurements
+  public static final AngularVelocity MT2_SPIN_MAX = DegreesPerSecond.of(40.0); // Maximum rotation speed for MT2
+                                                                                // measurements
   public static final double MIN_TAG_AREA = 0.05; // Minimum tag area to be accepted
 
   // Vision measurement constants for MA mode
   private static final double MA_VISION_STD_DEV_XY = 0.333; // Base XY standard deviation
   private static final double MA_VISION_STD_DEV_THETA = 5.0; // Base theta standard deviation
-  public static final double MA_AMBIGUITY =
-      0.4; // Maximum allowed ambiguity for single-tag measurements
+  public static final double MA_AMBIGUITY = 0.4; // Maximum allowed ambiguity for single-tag measurements
 
   /**
-   * Enum defining different vision processing modes with unique validation and measurement
+   * Enum defining different vision processing modes with unique validation and
+   * measurement
    * calculation implementations.
    */
   public enum VisionMode {
     /**
-     * Mode that rejects all vision measurements. Useful for testing or when vision should be
+     * Mode that rejects all vision measurements. Useful for testing or when vision
+     * should be
      * temporarily disabled.
      */
     NONE {
@@ -67,8 +66,10 @@ public class VisionUtil {
     },
 
     /**
-     * Standard vision mode that calculates measurement uncertainties based on distance. Uses a
-     * simple model where standard deviations increase quadratically with distance and decrease
+     * Standard vision mode that calculates measurement uncertainties based on
+     * distance. Uses a
+     * simple model where standard deviations increase quadratically with distance
+     * and decrease
      * linearly with the number of tags detected.
      */
     MA {
@@ -76,15 +77,14 @@ public class VisionUtil {
       public VisionMeasurement getVisionMeasurement(PoseEstimate mt) {
         double xyStdDev = calculateStdDev(mt, MA_VISION_STD_DEV_XY);
         // MT2 measurements don't provide reliable rotation data
-        double thetaStdDev =
-            mt.isMegaTag2() ? Double.MAX_VALUE : calculateStdDev(mt, MA_VISION_STD_DEV_THETA);
+        double thetaStdDev = mt.isMegaTag2() ? Double.MAX_VALUE : calculateStdDev(mt, MA_VISION_STD_DEV_THETA);
         return new VisionMeasurement(mt, VecBuilder.fill(xyStdDev, xyStdDev, thetaStdDev));
       }
 
       /**
        * Calculates the standard deviation for X and Y measurements.
        *
-       * @param mt The pose estimate containing tag detection information
+       * @param mt     The pose estimate containing tag detection information
        * @param scaler Amount to scale trust by. Smaller is greater trust
        * @return Standard deviation scaled by distance squared and tag count
        */
@@ -94,8 +94,10 @@ public class VisionUtil {
     },
 
     /**
-     * Implements generic version POOF (Cheesy Poof 254) algorithm. These values where chosen due to
-     * how the distance should be similar from last game to this game (being feed vs cycling). You
+     * Implements generic version POOF (Cheesy Poof 254) algorithm. These values
+     * where chosen due to
+     * how the distance should be similar from last game to this game (being feed vs
+     * cycling). You
      * will want to tune.
      */
     POOF {
@@ -128,12 +130,14 @@ public class VisionUtil {
     };
 
     /**
-     * Record holding vision standard deviation values for both position and rotation.
+     * Record holding vision standard deviation values for both position and
+     * rotation.
      *
-     * @param xyStdDev Standard deviation for X and Y measurements
+     * @param xyStdDev    Standard deviation for X and Y measurements
      * @param thetaStdDev Standard deviation for rotation measurements
      */
-    private record VisionDevs(double xyStdDev, double thetaStdDev) {}
+    private record VisionDevs(double xyStdDev, double thetaStdDev) {
+    }
 
     /**
      * Calculates standard deviations based on the number of tags detected.
@@ -152,7 +156,8 @@ public class VisionUtil {
     }
 
     /**
-     * Calculates standard deviations when multiple tags are detected. Uses tag area to determine
+     * Calculates standard deviations when multiple tags are detected. Uses tag area
+     * to determine
      * measurement confidence.
      *
      * @param mt The pose estimate containing tag detection information
@@ -167,7 +172,8 @@ public class VisionUtil {
     }
 
     /**
-     * Calculates standard deviations when only one tag is detected. Uses both tag area and distance
+     * Calculates standard deviations when only one tag is detected. Uses both tag
+     * area and distance
      * from expected pose to determine confidence.
      *
      * @param mt The pose estimate containing tag detection information
@@ -175,8 +181,7 @@ public class VisionUtil {
      */
     private static VisionDevs calculateSingleTagStdDevs(PoseEstimate mt) {
       // Calculate how far the measured pose is from the expected pose
-      double poseDifference =
-          mt.robotPose().getTranslation().getDistance(mt.pose().getTranslation().toTranslation2d());
+      double poseDifference = mt.robotPose().getTranslation().getDistance(mt.pose().getTranslation().toTranslation2d());
 
       // Define confidence thresholds based on pose difference and tag area
       boolean isCloseToExpectedPose = poseDifference < 0.5;
@@ -204,7 +209,8 @@ public class VisionUtil {
     public abstract VisionMeasurement getVisionMeasurement(PoseEstimate mt);
 
     /**
-     * Default implementation for validating vision measurements. Checks all standard validation
+     * Default implementation for validating vision measurements. Checks all
+     * standard validation
      * criteria. This implementation is shared between MA and POOF modes.
      *
      * @param mt The pose observation to validate
@@ -223,10 +229,12 @@ public class VisionUtil {
   }
 
   /** Record containing a pose estimate and its associated standard deviations. */
-  public record VisionMeasurement(PoseEstimate poseEstimate, Vector<N3> visionMeasurementStdDevs) {}
+  public record VisionMeasurement(PoseEstimate poseEstimate, Vector<N3> visionMeasurementStdDevs) {
+  }
 
   /**
-   * Record containing collections of vision measurements and poses, categorized by acceptance
+   * Record containing collections of vision measurements and poses, categorized
+   * by acceptance
    * status.
    */
   public record VisionData(
@@ -276,7 +284,8 @@ public class VisionUtil {
   }
 
   /**
-   * Validation helper method to check if MT2 measurements are being used before match start.
+   * Validation helper method to check if MT2 measurements are being used before
+   * match start.
    *
    * @param mt The pose estimate to validate
    * @return True if the measurement is invalid due to timing constraints
@@ -286,7 +295,8 @@ public class VisionUtil {
   }
 
   /**
-   * Validation helper method to check if rotation velocity is within acceptable limits.
+   * Validation helper method to check if rotation velocity is within acceptable
+   * limits.
    *
    * @param mt The pose estimate to validate
    * @return True if the rotation velocity exceeds the maximum allowed speed
@@ -296,7 +306,8 @@ public class VisionUtil {
   }
 
   /**
-   * Validation helper method to check if ambiguity is acceptable for single-tag measurements.
+   * Validation helper method to check if ambiguity is acceptable for single-tag
+   * measurements.
    *
    * @param mt The pose estimate to validate
    * @return True if the ambiguity is too high for a single-tag measurement
@@ -306,7 +317,8 @@ public class VisionUtil {
   }
 
   /**
-   * Validation helper method to check if the pose is within the valid field boundaries.
+   * Validation helper method to check if the pose is within the valid field
+   * boundaries.
    *
    * @param robotPose The 3D pose to validate
    * @return True if the pose is outside the valid field boundaries

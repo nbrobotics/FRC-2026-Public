@@ -32,15 +32,19 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * LimelightHelpers provides static methods and classes for interfacing with Limelight vision
- * cameras in FRC. This library supports all Limelight features including AprilTag tracking, Neural
+ * LimelightHelpers provides static methods and classes for interfacing with
+ * Limelight vision
+ * cameras in FRC. This library supports all Limelight features including
+ * AprilTag tracking, Neural
  * Networks, and standard color/retroreflective tracking.
  */
 public class LimelightHelpers {
 
   private static final Map<String, DoubleArrayEntry> doubleArrayEntries = new ConcurrentHashMap<>();
 
-  /** Represents a Color/Retroreflective Target Result extracted from JSON Output */
+  /**
+   * Represents a Color/Retroreflective Target Result extracted from JSON Output
+   */
   public static class LimelightTarget_Retro {
 
     @JsonProperty("t6c_ts")
@@ -263,7 +267,8 @@ public class LimelightHelpers {
     @JsonProperty("pts")
     public double[][] corners;
 
-    public LimelightTarget_Barcode() {}
+    public LimelightTarget_Barcode() {
+    }
 
     public String getFamily() {
       return family;
@@ -297,7 +302,8 @@ public class LimelightHelpers {
     @JsonProperty("typ")
     public double ty_pixels;
 
-    public LimelightTarget_Classifier() {}
+    public LimelightTarget_Classifier() {
+    }
   }
 
   /** Represents a Neural Detector Pipeline Result extracted from JSON Output */
@@ -333,7 +339,8 @@ public class LimelightHelpers {
     @JsonProperty("ty_nocross")
     public double ty_nocrosshair;
 
-    public LimelightTarget_Detector() {}
+    public LimelightTarget_Detector() {
+    }
   }
 
   /** Limelight Results object, parsed from a Limelight's JSON results output. */
@@ -451,14 +458,14 @@ public class LimelightHelpers {
     public String toString() {
       return String.format(
           """
-          ID: %d
-          TXNC: %.2f
-          TYNC: %.2f
-          TA: %.2f
-          Distance to Camera: %.2f meters
-          Distance to Robot: %.2f meters
-          Ambiguity: %.2f
-          """,
+              ID: %d
+              TXNC: %.2f
+              TYNC: %.2f
+              TA: %.2f
+              Distance to Camera: %.2f meters
+              Distance to Robot: %.2f meters
+              Ambiguity: %.2f
+              """,
           id, txnc, tync, ta, distToCamera, distToRobot, ambiguity);
     }
   }
@@ -475,7 +482,8 @@ public class LimelightHelpers {
       double corner2_X,
       double corner2_Y,
       double corner3_X,
-      double corner3_Y) {}
+      double corner3_Y) {
+  }
 
   /** Represents a 3D Pose Estimate. */
   public record PoseEstimate(
@@ -518,14 +526,14 @@ public class LimelightHelpers {
     public String toString() {
       return String.format(
           """
-          Timestamp (Seconds): %.3f
-          Latency: %.3f ms
-          Tag Count: %d
-          Tag Span: %.2f meters
-          Average Tag Distance: %.2f meters
-          Average Tag Area: %.2f%% of image
-          Is MegaTag2: %b
-          """,
+              Timestamp (Seconds): %.3f
+              Latency: %.3f ms
+              Tag Count: %d
+              Tag Span: %.2f meters
+              Average Tag Distance: %.2f meters
+              Average Tag Area: %.2f%% of image
+              Is MegaTag2: %b
+              """,
           timestampSeconds, latency, tagCount, tagSpan, avgTagDist, avgTagArea, isMegaTag2);
     }
   }
@@ -575,7 +583,8 @@ public class LimelightHelpers {
     public double accelY = 0.0;
     public double accelZ = 0.0;
 
-    public IMUData() {}
+    public IMUData() {
+    }
 
     public IMUData(double[] imuData) {
       if (imuData != null && imuData.length >= 10) {
@@ -606,7 +615,8 @@ public class LimelightHelpers {
   }
 
   /**
-   * Takes a 6-length array of pose data and converts it to a Pose3d object. Array format: [x, y, z,
+   * Takes a 6-length array of pose data and converts it to a Pose3d object. Array
+   * format: [x, y, z,
    * roll, pitch, yaw] where angles are in degrees.
    *
    * @param inData Array containing pose data [x, y, z, roll, pitch, yaw]
@@ -625,8 +635,10 @@ public class LimelightHelpers {
   }
 
   /**
-   * Takes a 6-length array of pose data and converts it to a Pose2d object. Uses only x, y, and yaw
-   * components, ignoring z, roll, and pitch. Array format: [x, y, z, roll, pitch, yaw] where angles
+   * Takes a 6-length array of pose data and converts it to a Pose2d object. Uses
+   * only x, y, and yaw
+   * components, ignoring z, roll, and pitch. Array format: [x, y, z, roll, pitch,
+   * yaw] where angles
    * are in degrees.
    *
    * @param inData Array containing pose data [x, y, z, roll, pitch, yaw]
@@ -642,7 +654,8 @@ public class LimelightHelpers {
   }
 
   /**
-   * Converts a Pose3d object to an array of doubles in the format [x, y, z, roll, pitch, yaw].
+   * Converts a Pose3d object to an array of doubles in the format [x, y, z, roll,
+   * pitch, yaw].
    * Translation components are in meters, rotation components are in degrees.
    *
    * @param pose The Pose3d object to convert
@@ -660,8 +673,10 @@ public class LimelightHelpers {
   }
 
   /**
-   * Converts a Pose2d object to an array of doubles in the format [x, y, z, roll, pitch, yaw].
-   * Translation components are in meters, rotation components are in degrees. Note: z, roll, and
+   * Converts a Pose2d object to an array of doubles in the format [x, y, z, roll,
+   * pitch, yaw].
+   * Translation components are in meters, rotation components are in degrees.
+   * Note: z, roll, and
    * pitch will be 0 since Pose2d only contains x, y, and yaw.
    *
    * @param pose The Pose2d object to convert
@@ -687,8 +702,7 @@ public class LimelightHelpers {
 
   private static PoseObservation getBotPoseEstimate(
       String limelightName, String entryName, boolean isMegaTag2) {
-    DoubleArrayEntry poseEntry =
-        LimelightHelpers.getLimelightDoubleArrayEntry(limelightName, entryName);
+    DoubleArrayEntry poseEntry = LimelightHelpers.getLimelightDoubleArrayEntry(limelightName, entryName);
 
     TimestampedDoubleArray tsValue = poseEntry.getAtomic();
     double[] poseArray = tsValue.value;
@@ -811,10 +825,9 @@ public class LimelightHelpers {
       double corner3_X = extractArrayEntry(rawDetectionArray, baseIndex + 10);
       double corner3_Y = extractArrayEntry(rawDetectionArray, baseIndex + 11);
 
-      rawDetections[i] =
-          new RawDetection(
-              classId, txnc, tync, ta, corner0_X, corner0_Y, corner1_X, corner1_Y, corner2_X,
-              corner2_Y, corner3_X, corner3_Y);
+      rawDetections[i] = new RawDetection(
+          classId, txnc, tync, ta, corner0_X, corner0_Y, corner1_X, corner1_Y, corner2_X,
+          corner2_Y, corner3_X, corner3_Y);
     }
 
     return rawDetections;
@@ -911,8 +924,10 @@ public class LimelightHelpers {
   }
 
   /**
-   * Gets the horizontal offset from the principal pixel/point to the target in degrees. This is the
-   * most accurate 2d metric if you are using a calibrated camera and you don't need adjustable
+   * Gets the horizontal offset from the principal pixel/point to the target in
+   * degrees. This is the
+   * most accurate 2d metric if you are using a calibrated camera and you don't
+   * need adjustable
    * crosshair functionality.
    *
    * @param limelightName Name of the Limelight camera ("" for default)
@@ -923,8 +938,10 @@ public class LimelightHelpers {
   }
 
   /**
-   * Gets the vertical offset from the principal pixel/point to the target in degrees. This is the
-   * most accurate 2d metric if you are using a calibrated camera and you don't need adjustable
+   * Gets the vertical offset from the principal pixel/point to the target in
+   * degrees. This is the
+   * most accurate 2d metric if you are using a calibrated camera and you don't
+   * need adjustable
    * crosshair functionality.
    *
    * @param limelightName Name of the Limelight camera ("" for default)
@@ -948,10 +965,13 @@ public class LimelightHelpers {
    * T2D is an array that contains several targeting metrcis
    *
    * @param limelightName Name of the Limelight camera
-   * @return Array containing [targetValid, targetCount, targetLatency, captureLatency, tx, ty,
-   *     txnc, tync, ta, tid, targetClassIndexDetector, targetClassIndexClassifier,
-   *     targetLongSidePixels, targetShortSidePixels, targetHorizontalExtentPixels,
-   *     targetVerticalExtentPixels, targetSkewDegrees]
+   * @return Array containing [targetValid, targetCount, targetLatency,
+   *         captureLatency, tx, ty,
+   *         txnc, tync, ta, tid, targetClassIndexDetector,
+   *         targetClassIndexClassifier,
+   *         targetLongSidePixels, targetShortSidePixels,
+   *         targetHorizontalExtentPixels,
+   *         targetVerticalExtentPixels, targetSkewDegrees]
    */
   public static double[] getT2DArray(String limelightName) {
     return getLimelightNTDoubleArray(limelightName, "t2d");
@@ -972,7 +992,8 @@ public class LimelightHelpers {
   }
 
   /**
-   * Gets the classifier class index from the currently running neural classifier pipeline
+   * Gets the classifier class index from the currently running neural classifier
+   * pipeline
    *
    * @param limelightName Name of the Limelight camera
    * @return Class index from classifier pipeline
@@ -986,7 +1007,8 @@ public class LimelightHelpers {
   }
 
   /**
-   * Gets the detector class index from the primary result of the currently running neural detector
+   * Gets the detector class index from the primary result of the currently
+   * running neural detector
    * pipeline.
    *
    * @param limelightName Name of the Limelight camera
@@ -1123,11 +1145,13 @@ public class LimelightHelpers {
   }
 
   /**
-   * (Not Recommended) Gets the robot's 3D pose in the WPILib Red Alliance Coordinate System.
+   * (Not Recommended) Gets the robot's 3D pose in the WPILib Red Alliance
+   * Coordinate System.
    *
    * @param limelightName Name/identifier of the Limelight
-   * @return Pose3d object representing the robot's position and orientation in Red Alliance field
-   *     space
+   * @return Pose3d object representing the robot's position and orientation in
+   *         Red Alliance field
+   *         space
    */
   public static Pose3d getBotPose3d_wpiRed(String limelightName) {
     double[] poseArray = getLimelightNTDoubleArray(limelightName, "botpose_wpired");
@@ -1135,11 +1159,13 @@ public class LimelightHelpers {
   }
 
   /**
-   * (Recommended) Gets the robot's 3D pose in the WPILib Blue Alliance Coordinate System.
+   * (Recommended) Gets the robot's 3D pose in the WPILib Blue Alliance Coordinate
+   * System.
    *
    * @param limelightName Name/identifier of the Limelight
-   * @return Pose3d object representing the robot's position and orientation in Blue Alliance field
-   *     space
+   * @return Pose3d object representing the robot's position and orientation in
+   *         Blue Alliance field
+   *         space
    */
   public static Pose3d getBotPose3d_wpiBlue(String limelightName) {
     double[] poseArray = getLimelightNTDoubleArray(limelightName, "botpose_wpiblue");
@@ -1147,10 +1173,12 @@ public class LimelightHelpers {
   }
 
   /**
-   * Gets the robot's 3D pose with respect to the currently tracked target's coordinate system.
+   * Gets the robot's 3D pose with respect to the currently tracked target's
+   * coordinate system.
    *
    * @param limelightName Name/identifier of the Limelight
-   * @return Pose3d object representing the robot's position and orientation relative to the target
+   * @return Pose3d object representing the robot's position and orientation
+   *         relative to the target
    */
   public static Pose3d getBotPose3d_TargetSpace(String limelightName) {
     double[] poseArray = getLimelightNTDoubleArray(limelightName, "botpose_targetspace");
@@ -1158,10 +1186,12 @@ public class LimelightHelpers {
   }
 
   /**
-   * Gets the camera's 3D pose with respect to the currently tracked target's coordinate system.
+   * Gets the camera's 3D pose with respect to the currently tracked target's
+   * coordinate system.
    *
    * @param limelightName Name/identifier of the Limelight
-   * @return Pose3d object representing the camera's position and orientation relative to the target
+   * @return Pose3d object representing the camera's position and orientation
+   *         relative to the target
    */
   public static Pose3d getCameraPose3d_TargetSpace(String limelightName) {
     double[] poseArray = getLimelightNTDoubleArray(limelightName, "camerapose_targetspace");
@@ -1172,7 +1202,8 @@ public class LimelightHelpers {
    * Gets the target's 3D pose with respect to the camera's coordinate system.
    *
    * @param limelightName Name/identifier of the Limelight
-   * @return Pose3d object representing the target's position and orientation relative to the camera
+   * @return Pose3d object representing the target's position and orientation
+   *         relative to the camera
    */
   public static Pose3d getTargetPose3d_CameraSpace(String limelightName) {
     double[] poseArray = getLimelightNTDoubleArray(limelightName, "targetpose_cameraspace");
@@ -1183,7 +1214,8 @@ public class LimelightHelpers {
    * Gets the target's 3D pose with respect to the robot's coordinate system.
    *
    * @param limelightName Name/identifier of the Limelight
-   * @return Pose3d object representing the target's position and orientation relative to the robot
+   * @return Pose3d object representing the target's position and orientation
+   *         relative to the robot
    */
   public static Pose3d getTargetPose3d_RobotSpace(String limelightName) {
     double[] poseArray = getLimelightNTDoubleArray(limelightName, "targetpose_robotspace");
@@ -1194,7 +1226,8 @@ public class LimelightHelpers {
    * Gets the camera's 3D pose with respect to the robot's coordinate system.
    *
    * @param limelightName Name/identifier of the Limelight
-   * @return Pose3d object representing the camera's position and orientation relative to the robot
+   * @return Pose3d object representing the camera's position and orientation
+   *         relative to the robot
    */
   public static Pose3d getCameraPose3d_RobotSpace(String limelightName) {
     double[] poseArray = getLimelightNTDoubleArray(limelightName, "camerapose_robotspace");
@@ -1202,7 +1235,8 @@ public class LimelightHelpers {
   }
 
   /**
-   * Gets the Pose2d for easy use with Odometry vision pose estimator (addVisionMeasurement)
+   * Gets the Pose2d for easy use with Odometry vision pose estimator
+   * (addVisionMeasurement)
    *
    * @param limelightName
    * @return
@@ -1226,7 +1260,8 @@ public class LimelightHelpers {
 
   /**
    * Gets the MegaTag2 Pose2d and timestamp for use with WPILib pose estimator
-   * (addVisionMeasurement) in the WPILib Blue alliance coordinate system. Make sure you are calling
+   * (addVisionMeasurement) in the WPILib Blue alliance coordinate system. Make
+   * sure you are calling
    * setRobotOrientation() before calling this method.
    *
    * @param limelightName
@@ -1237,7 +1272,8 @@ public class LimelightHelpers {
   }
 
   /**
-   * Gets the Pose2d for easy use with Odometry vision pose estimator (addVisionMeasurement)
+   * Gets the Pose2d for easy use with Odometry vision pose estimator
+   * (addVisionMeasurement)
    *
    * @param limelightName
    * @return
@@ -1249,7 +1285,8 @@ public class LimelightHelpers {
   }
 
   /**
-   * Gets the Pose2d and timestamp for use with WPILib pose estimator (addVisionMeasurement) when
+   * Gets the Pose2d and timestamp for use with WPILib pose estimator
+   * (addVisionMeasurement) when
    * you are on the RED alliance
    *
    * @param limelightName
@@ -1260,7 +1297,8 @@ public class LimelightHelpers {
   }
 
   /**
-   * Gets the Pose2d and timestamp for use with WPILib pose estimator (addVisionMeasurement) when
+   * Gets the Pose2d and timestamp for use with WPILib pose estimator
+   * (addVisionMeasurement) when
    * you are on the RED alliance
    *
    * @param limelightName
@@ -1271,7 +1309,8 @@ public class LimelightHelpers {
   }
 
   /**
-   * Gets the Pose2d for easy use with Odometry vision pose estimator (addVisionMeasurement)
+   * Gets the Pose2d for easy use with Odometry vision pose estimator
+   * (addVisionMeasurement)
    *
    * @param limelightName
    * @return
@@ -1283,8 +1322,10 @@ public class LimelightHelpers {
   }
 
   /**
-   * Gets the current IMU data from NetworkTables. IMU data is formatted as [robotYaw, Roll, Pitch,
-   * Yaw, gyroX, gyroY, gyroZ, accelX, accelY, accelZ]. Returns all zeros if data is invalid or
+   * Gets the current IMU data from NetworkTables. IMU data is formatted as
+   * [robotYaw, Roll, Pitch,
+   * Yaw, gyroX, gyroY, gyroZ, accelX, accelY, accelZ]. Returns all zeros if data
+   * is invalid or
    * unavailable.
    *
    * @param limelightName Name/identifier of the Limelight
@@ -1361,13 +1402,14 @@ public class LimelightHelpers {
   }
 
   /**
-   * Sets the crop window for the camera. The crop window in the UI must be completely open.
+   * Sets the crop window for the camera. The crop window in the UI must be
+   * completely open.
    *
    * @param limelightName Name of the Limelight camera
-   * @param cropXMin Minimum X value (-1 to 1)
-   * @param cropXMax Maximum X value (-1 to 1)
-   * @param cropYMin Minimum Y value (-1 to 1)
-   * @param cropYMax Maximum Y value (-1 to 1)
+   * @param cropXMin      Minimum X value (-1 to 1)
+   * @param cropXMax      Maximum X value (-1 to 1)
+   * @param cropYMin      Minimum Y value (-1 to 1)
+   * @param cropYMax      Maximum Y value (-1 to 1)
    */
   public static void setCropWindow(
       String limelightName, double cropXMin, double cropXMax, double cropYMin, double cropYMax) {
@@ -1398,16 +1440,19 @@ public class LimelightHelpers {
   /**
    * Configures the IMU mode for MegaTag2 Localization <br>
    * <br>
-   * EXTERNAL - Use external IMU yaw submitted via SetRobotOrientation() for MT2 localization. The
+   * EXTERNAL - Use external IMU yaw submitted via SetRobotOrientation() for MT2
+   * localization. The
    * internal IMU is ignored entirely. <br>
    * <br>
-   * EXTERNAL_FUSED - Use external IMU yaw submitted via SetRobotOrientation(), and configure the
+   * EXTERNAL_FUSED - Use external IMU yaw submitted via SetRobotOrientation(),
+   * and configure the
    * LL4 internal IMU’s fused yaw to match the submitted yaw value. <br>
    * <br>
-   * INTERNAL - Use internal IMU for MT2 localization. External imu data is ignored entirely
+   * INTERNAL - Use internal IMU for MT2 localization. External imu data is
+   * ignored entirely
    *
    * @param limelightName Name/identifier of the Limelight
-   * @param mode IMU mode.
+   * @param mode          IMU mode.
    */
   public static void SetIMUMode(String limelightName, IMUMode mode) {
     if (mode == null) {
@@ -1430,12 +1475,16 @@ public class LimelightHelpers {
    * Sets robot orientation values used by MegaTag2 localization algorithm.
    *
    * @param limelightName Name/identifier of the Limelight
-   * @param yaw Robot yaw in degrees. 0 = robot facing red alliance wall in FRC
-   * @param yawRate (Unnecessary) Angular velocity of robot yaw in degrees per second
-   * @param pitch (Unnecessary) Robot pitch in degrees
-   * @param pitchRate (Unnecessary) Angular velocity of robot pitch in degrees per second
-   * @param roll (Unnecessary) Robot roll in degrees
-   * @param rollRate (Unnecessary) Angular velocity of robot roll in degrees per second
+   * @param yaw           Robot yaw in degrees. 0 = robot facing red alliance wall
+   *                      in FRC
+   * @param yawRate       (Unnecessary) Angular velocity of robot yaw in degrees
+   *                      per second
+   * @param pitch         (Unnecessary) Robot pitch in degrees
+   * @param pitchRate     (Unnecessary) Angular velocity of robot pitch in degrees
+   *                      per second
+   * @param roll          (Unnecessary) Robot roll in degrees
+   * @param rollRate      (Unnecessary) Angular velocity of robot roll in degrees
+   *                      per second
    */
   public static void SetRobotOrientation(
       String limelightName,
@@ -1489,9 +1538,9 @@ public class LimelightHelpers {
    * https://docs.limelightvision.io/docs/docs-limelight/pipeline-apriltag/apriltag-3d#point-of-interest-tracking
    *
    * @param limelightName Name/identifier of the Limelight
-   * @param x X offset in meters
-   * @param y Y offset in meters
-   * @param z Z offset in meters
+   * @param x             X offset in meters
+   * @param y             Y offset in meters
+   * @param z             Z offset in meters
    */
   public static void SetFidcuial3DOffset(String limelightName, double x, double y, double z) {
 
@@ -1503,11 +1552,12 @@ public class LimelightHelpers {
   }
 
   /**
-   * Overrides the valid AprilTag IDs that will be used for localization. Tags not in this list will
+   * Overrides the valid AprilTag IDs that will be used for localization. Tags not
+   * in this list will
    * be ignored for robot pose estimation.
    *
    * @param limelightName Name/identifier of the Limelight
-   * @param validIDs Array of valid AprilTag IDs to track
+   * @param validIDs      Array of valid AprilTag IDs to track
    */
   public static void SetFiducialIDFiltersOverride(String limelightName, int[] validIDs) {
     double[] validIDsDouble = new double[validIDs.length];
@@ -1518,12 +1568,14 @@ public class LimelightHelpers {
   }
 
   /**
-   * Sets the downscaling factor for AprilTag detection. Increasing downscale can improve
+   * Sets the downscaling factor for AprilTag detection. Increasing downscale can
+   * improve
    * performance at the cost of potentially reduced detection range.
    *
    * @param limelightName Name/identifier of the Limelight
-   * @param downscale Downscale factor. Valid values: 1.0 (no downscale), 1.5, 2.0, 3.0, 4.0. Set to
-   *     0 for pipeline control.
+   * @param downscale     Downscale factor. Valid values: 1.0 (no downscale), 1.5,
+   *                      2.0, 3.0, 4.0. Set to
+   *                      0 for pipeline control.
    */
   public static void SetFiducialDownscalingOverride(String limelightName, float downscale) {
     int d = 0; // pipeline
@@ -1549,12 +1601,12 @@ public class LimelightHelpers {
    * Sets the camera pose relative to the robot.
    *
    * @param limelightName Name of the Limelight camera
-   * @param forward Forward offset in meters
-   * @param side Side offset in meters
-   * @param up Up offset in meters
-   * @param roll Roll angle in degrees
-   * @param pitch Pitch angle in degrees
-   * @param yaw Yaw angle in degrees
+   * @param forward       Forward offset in meters
+   * @param side          Side offset in meters
+   * @param up            Up offset in meters
+   * @param roll          Roll angle in degrees
+   * @param pitch         Pitch angle in degrees
+   * @param yaw           Yaw angle in degrees
    */
   public static void setCameraPose_RobotSpace(
       String limelightName,
@@ -1628,8 +1680,7 @@ public class LimelightHelpers {
     long start = System.nanoTime();
     LimelightHelpers.LimelightResults results = new LimelightHelpers.LimelightResults();
     if (mapper == null) {
-      mapper =
-          new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+      mapper = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     }
 
     try {

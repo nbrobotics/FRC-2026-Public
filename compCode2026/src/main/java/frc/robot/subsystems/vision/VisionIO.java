@@ -20,5 +20,6 @@ public interface VisionIO {
     RawFiducial[] rawFiducialsMT2 = new RawFiducial[0];
   }
 
-  default void updateInputs(VisionIOInputs inputs) {}
+  default void updateInputs(VisionIOInputs inputs) {
+  }
 }

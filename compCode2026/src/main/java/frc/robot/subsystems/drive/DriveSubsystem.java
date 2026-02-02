@@ -5,27 +5,22 @@
 package frc.robot.subsystems.drive;
 
 import org.littletonrobotics.junction.AutoLogOutput;
-
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
-import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.util.PathPlannerLogging;
 import com.studica.frc.AHRS;
 import edu.wpi.first.math.controller.PIDController;
 import com.studica.frc.AHRS.NavXComType;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
-
 import java.util.List;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
-
 import edu.wpi.first.hal.FRCNetComm.tInstances;
 import edu.wpi.first.hal.FRCNetComm.tResourceType;
 import edu.wpi.first.hal.HAL;
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
@@ -40,10 +35,8 @@ import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.robot.Constants;
 import frc.robot.Constants.DriveConstants;
-import frc.robot.Constants.DriveConstants.PathPlannerConstants;
 import frc.robot.Constants.Mode;
 import frc.robot.subsystems.vision.VisionUtil.VisionMeasurement;
-import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
@@ -70,24 +63,22 @@ public class DriveSubsystem extends SubsystemBase {
       DriveConstants.kBackRightChassisAngularOffset);
 
   // The gyro sensor
-   private final AHRS m_gyro = new AHRS(NavXComType.kMXP_SPI);
+  private final AHRS m_gyro = new AHRS(NavXComType.kMXP_SPI);
   // Create field instance
-   private Field2d field = new Field2d();
+  private Field2d field = new Field2d();
 
-   private final PIDController visionRotationPID =
-    new PIDController(  7, 0.0, 0.00);
-    
+  private final PIDController visionRotationPID = new PIDController(7, 0.0, 0.00);
 
-    private SwerveDrivePoseEstimator poseEstimator =
-      new SwerveDrivePoseEstimator(DriveConstants.kDriveKinematics, 
-      Rotation2d.fromDegrees(-m_gyro.getAngle()), 
-      new SwerveModulePosition[] {m_frontLeft.getPosition(), m_frontRight.getPosition(), m_rearLeft.getPosition(), m_rearRight.getPosition()}, 
+  private SwerveDrivePoseEstimator poseEstimator = new SwerveDrivePoseEstimator(DriveConstants.kDriveKinematics,
+      Rotation2d.fromDegrees(-m_gyro.getAngle()),
+      new SwerveModulePosition[] { m_frontLeft.getPosition(), m_frontRight.getPosition(), m_rearLeft.getPosition(),
+          m_rearRight.getPosition() },
       new Pose2d());
 
-  private Trigger estimatorTrigger =
-      new Trigger(() -> poseEstimator != null).and(() -> Constants.currentMode == Mode.REPLAY);
+  private Trigger estimatorTrigger = new Trigger(() -> poseEstimator != null)
+      .and(() -> Constants.currentMode == Mode.REPLAY);
 
-    public AngularVelocity gyroRate = RotationsPerSecond.of(0.0);
+  public AngularVelocity gyroRate = RotationsPerSecond.of(0.0);
 
   // Odometry class for tracking robot pose
   SwerveDriveOdometry m_odometry = new SwerveDriveOdometry(
@@ -102,45 +93,47 @@ public class DriveSubsystem extends SubsystemBase {
 
   /** Creates a new DriveSubsystem. */
   public DriveSubsystem() {
-    
-    
-    try{
-      RobotConfig config = RobotConfig.fromGUISettings();
-  // Create the AutoBuilder to build the paths to apply to the swerve drive (Pathplanner)
-     AutoBuilder.configure(
-                this::getPose, // Robot pose supplier
-                this::resetOdometry, // Method to reset odometry (will be called if your auto has a starting pose)
-                this::getRobotRelativeSpeeds, // ChassisSpeeds supplier. MUST BE ROBOT RELATIVE
-                this::driveRobotRelative, // Method that will drive the robot given ROBOT RELATIVE ChassisSpeeds
-                new PPHolonomicDriveController( // HolonomicPathFollowerConfig, this should likely live in your Constants class
-                   new PIDConstants(1.9, 0.0, 0.065), // Translation PID constants
-                        new PIDConstants(0.128, 0.0, 0.05) // Rotation PID constants
-                ),
-                config,
-                () -> {
-                    // Boolean supplier that controls when the path will be mirrored for the red alliance
-                    // This will flip the path being followed to the red side of the field.
-                    // THE ORIGIN WILL REMAIN ON THE BLUE SIDE
 
-                    var alliance = DriverStation.getAlliance();
-                    if (alliance.isPresent()) {
-                        return alliance.get() == DriverStation.Alliance.Red;
-                    }
-                    return false;
-                },
-                this // Reference to this subsystem to set requirements
-        );
-      }catch(Exception e){
-        DriverStation.reportError("Failed to load PathPlanner config and configure AutoBuilder", e.getStackTrace());
-      }
+    try {
+      RobotConfig config = RobotConfig.fromGUISettings();
+      // Create the AutoBuilder to build the paths to apply to the swerve drive
+      // (Pathplanner)
+      AutoBuilder.configure(
+          this::getPose, // Robot pose supplier
+          this::resetOdometry, // Method to reset odometry (will be called if your auto has a starting pose)
+          this::getRobotRelativeSpeeds, // ChassisSpeeds supplier. MUST BE ROBOT RELATIVE
+          this::driveRobotRelative, // Method that will drive the robot given ROBOT RELATIVE ChassisSpeeds
+          new PPHolonomicDriveController( // HolonomicPathFollowerConfig, this should likely live in your Constants
+                                          // class
+              new PIDConstants(1.9, 0.0, 0.065), // Translation PID constants
+              new PIDConstants(0.128, 0.0, 0.05) // Rotation PID constants
+          ),
+          config,
+          () -> {
+            // Boolean supplier that controls when the path will be mirrored for the red
+            // alliance
+            // This will flip the path being followed to the red side of the field.
+            // THE ORIGIN WILL REMAIN ON THE BLUE SIDE
+
+            var alliance = DriverStation.getAlliance();
+            if (alliance.isPresent()) {
+              return alliance.get() == DriverStation.Alliance.Red;
+            }
+            return false;
+          },
+          this // Reference to this subsystem to set requirements
+      );
+    } catch (Exception e) {
+      DriverStation.reportError("Failed to load PathPlanner config and configure AutoBuilder", e.getStackTrace());
+    }
 
     visionRotationPID.enableContinuousInput(-100, 100);
-  visionRotationPID.setTolerance(Math.toRadians(0));
-  
-   // Set up custom logging to add the current path to a field 2d widget
-   PathPlannerLogging.setLogActivePathCallback((poses) -> field.getObject("path").setPoses(poses));
+    visionRotationPID.setTolerance(Math.toRadians(0));
 
-   SmartDashboard.putData("Field", field);
+    // Set up custom logging to add the current path to a field 2d widget
+    PathPlannerLogging.setLogActivePathCallback((poses) -> field.getObject("path").setPoses(poses));
+
+    SmartDashboard.putData("Field", field);
     // Usage reporting for MAXSwerve template
     HAL.report(tResourceType.kResourceType_RobotDrive, tInstances.kRobotDriveSwerve_MaxSwerve);
   }
@@ -157,12 +150,12 @@ public class DriveSubsystem extends SubsystemBase {
             m_rearRight.getPosition()
         });
 
-        poseEstimator.update(Rotation2d.fromDegrees(m_gyro.getAngle()), new SwerveModulePosition[] {
-          m_frontLeft.getPosition(),
-          m_frontRight.getPosition(),
-          m_rearLeft.getPosition(),
-          m_rearRight.getPosition()
-      });
+    poseEstimator.update(Rotation2d.fromDegrees(m_gyro.getAngle()), new SwerveModulePosition[] {
+        m_frontLeft.getPosition(),
+        m_frontRight.getPosition(),
+        m_rearLeft.getPosition(),
+        m_rearRight.getPosition()
+    });
   }
 
   /**
@@ -174,7 +167,6 @@ public class DriveSubsystem extends SubsystemBase {
     return m_odometry.getPoseMeters();
   }
 
-    
   /**
    * Resets the odometry to the specified pose.
    *
@@ -197,15 +189,12 @@ public class DriveSubsystem extends SubsystemBase {
   }
 
   public double calculateSnapOmega(double yawErrorRadians) {
-  return visionRotationPID.calculate(yawErrorRadians, 0.0);
-}
+    return visionRotationPID.calculate(yawErrorRadians, 0.0);
+  }
 
-public boolean atVisionTarget() {
-  return visionRotationPID.atSetpoint();
-}
-
-
-
+  public boolean atVisionTarget() {
+    return visionRotationPID.atSetpoint();
+  }
 
   /**
    * Method to drive the robot using joystick info.
@@ -236,32 +225,33 @@ public boolean atVisionTarget() {
   }
 
   // Use the inital drive function to create one usable by Pathplanner
-  public void drive(ChassisSpeeds speeds,boolean fieldRelative){
-    if(fieldRelative)
-        speeds = ChassisSpeeds.fromFieldRelativeSpeeds(speeds, getPose().getRotation());
+  public void drive(ChassisSpeeds speeds, boolean fieldRelative) {
+    if (fieldRelative)
+      speeds = ChassisSpeeds.fromFieldRelativeSpeeds(speeds, getPose().getRotation());
     var swerveModuleStates = DriveConstants.kDriveKinematics.toSwerveModuleStates(speeds);
     SwerveDriveKinematics.desaturateWheelSpeeds(swerveModuleStates, DriveConstants.kMaxSpeedMetersPerSecond);
     setModuleStates(swerveModuleStates);
-}
-  // Create a robotRelative drive for Pathplanner
-  public void driveRobotRelative(ChassisSpeeds speeds){
-    drive(speeds, false);
-}
-  
-  // Get the robots speed for Pathplanner
-  public ChassisSpeeds getRobotRelativeSpeeds(){
-    return DriveConstants.kDriveKinematics.toChassisSpeeds(getModuleStates());
-}
+  }
 
-// Get the swerve module states for Pathplanner
-public SwerveModuleState[] getModuleStates(){
-  return new SwerveModuleState[]{
-      m_frontLeft.getState(),
-      m_frontRight.getState(),
-      m_rearLeft.getState(),
-      m_rearRight.getState()
-  };
-}
+  // Create a robotRelative drive for Pathplanner
+  public void driveRobotRelative(ChassisSpeeds speeds) {
+    drive(speeds, false);
+  }
+
+  // Get the robots speed for Pathplanner
+  public ChassisSpeeds getRobotRelativeSpeeds() {
+    return DriveConstants.kDriveKinematics.toChassisSpeeds(getModuleStates());
+  }
+
+  // Get the swerve module states for Pathplanner
+  public SwerveModuleState[] getModuleStates() {
+    return new SwerveModuleState[] {
+        m_frontLeft.getState(),
+        m_frontRight.getState(),
+        m_rearLeft.getState(),
+        m_rearRight.getState()
+    };
+  }
 
   /**
    * Sets the wheels into an X formation to prevent movement.
@@ -272,8 +262,6 @@ public SwerveModuleState[] getModuleStates(){
     m_rearLeft.setDesiredState(new SwerveModuleState(0, Rotation2d.fromDegrees(-45)));
     m_rearRight.setDesiredState(new SwerveModuleState(0, Rotation2d.fromDegrees(45)));
   }
-
-  
 
   /**
    * Sets the swerve ModuleStates.
@@ -334,8 +322,8 @@ public SwerveModuleState[] getModuleStates(){
   /**
    * Adds a vision measurement to the pose estimator.
    *
-   * @param visionRobotPoseMeters The measured robot pose from vision
-   * @param timestampSeconds The timestamp of the measurement
+   * @param visionRobotPoseMeters    The measured robot pose from vision
+   * @param timestampSeconds         The timestamp of the measurement
    * @param visionMeasurementStdDevs Standard deviation matrix for the measurement
    */
   public void addVisionMeasurement(
@@ -356,7 +344,7 @@ public SwerveModuleState[] getModuleStates(){
    * Adds a vision measurement to the pose estimator.
    *
    * @param visionPose The pose of the robot as measured by the vision camera.
-   * @param timestamp The timestamp of the vision measurement in seconds.
+   * @param timestamp  The timestamp of the vision measurement in seconds.
    */
   public void addVisionMeasurement(VisionMeasurement visionMeasurement) {
     this.addVisionMeasurement(
@@ -369,9 +357,10 @@ public SwerveModuleState[] getModuleStates(){
     visionData.forEach(this::addVisionMeasurement);
   }
 
- public VisionParameters getVisionParameters() {
+  public VisionParameters getVisionParameters() {
     return new VisionParameters(getPose(), getGyroRate());
   }
 
-  public record VisionParameters(Pose2d robotPose, AngularVelocity gyroRate) {}
+  public record VisionParameters(Pose2d robotPose, AngularVelocity gyroRate) {
+  }
 }

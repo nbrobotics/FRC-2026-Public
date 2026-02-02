@@ -1,4 +1,4 @@
-package frc.robot.Commands;
+package frc.robot.Commands.shooter;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.shooter.ShooterSubsystem;
