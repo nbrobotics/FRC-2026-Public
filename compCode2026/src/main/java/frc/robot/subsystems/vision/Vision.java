@@ -20,16 +20,16 @@ import frc.robot.subsystems.vision.VisionUtil.VisionMeasurement;
 import frc.robot.subsystems.vision.VisionUtil.VisionMode;
 import frc.robot.util.FieldConstants;
 import java.util.OptionalDouble;
-
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
 
 /**
- * Subsystem that handles vision processing from multiple cameras using AprilTags. Processes data
- * from MegaTag1 and MegaTag2 vision systems, validates measurements, and provides filtered vision
+ * Subsystem that handles vision processing from multiple cameras using
+ * AprilTags. Processes data
+ * from MegaTag1 and MegaTag2 vision systems, validates measurements, and
+ * provides filtered vision
  * data to the robot's pose estimator.
  */
 public class Vision extends SubsystemBase {
@@ -43,7 +43,8 @@ public class Vision extends SubsystemBase {
   private final Alert[] disconnectedAlerts;
 
   /**
-   * Lists to store vision measurements and poses. These are maintained at the class level to allow
+   * Lists to store vision measurements and poses. These are maintained at the
+   * class level to allow
    * for logging during both real and simulation operation.
    */
   private List<VisionMeasurement> measurements = new ArrayList<>();
@@ -59,7 +60,7 @@ public class Vision extends SubsystemBase {
    * Creates a new Vision subsystem.
    *
    * @param consumer Callback interface for processed vision measurements
-   * @param io Array of VisionIO interfaces for each camera
+   * @param io       Array of VisionIO interfaces for each camera
    */
   public Vision(VisionConsumer consumer, VisionIO... io) {
     System.out.println("[Init] Creating Vision");
@@ -75,11 +76,9 @@ public class Vision extends SubsystemBase {
     // Initialize disconnection alerts for each camera
     disconnectedAlerts = new Alert[io.length];
     for (int i = 0; i < inputs.length; i++) {
-      disconnectedAlerts[i] =
-          new Alert(String.format("Vision camera %d is disconnected.", i), AlertType.kWarning);
+      disconnectedAlerts[i] = new Alert(String.format("Vision camera %d is disconnected.", i), AlertType.kWarning);
     }
   }
-
 
   @Override
   public void periodic() {
@@ -111,13 +110,13 @@ public class Vision extends SubsystemBase {
    * Processes vision data from a single camera.
    *
    * @param cameraIndex Index of the camera being processed
-   * @param input Input data from the camera
+   * @param input       Input data from the camera
    * @return Processed VisionData for this camera
    */
   private VisionData processCamera(int cameraIndex, VisionIOInputs input) {
     PoseObservation[] poseObservations = {
-      new PoseObservation(input.poseEstimateMT1, input.rawFiducialsMT1),
-      new PoseObservation(input.poseEstimateMT2, input.rawFiducialsMT2)
+        new PoseObservation(input.poseEstimateMT1, input.rawFiducialsMT1),
+        new PoseObservation(input.poseEstimateMT2, input.rawFiducialsMT2)
     };
 
     return Arrays.stream(poseObservations)
@@ -160,117 +159,113 @@ public class Vision extends SubsystemBase {
     }
 
     // Create and log vision data
-    VisionData data =
-        new VisionData(
-            measurements,
-            tagPoses,
-            acceptedTagPoses,
-            rejectedTagPoses,
-            robotPoses,
-            acceptedPoses,
-            rejectedPoses);
+    VisionData data = new VisionData(
+        measurements,
+        tagPoses,
+        acceptedTagPoses,
+        rejectedTagPoses,
+        robotPoses,
+        acceptedPoses,
+        rejectedPoses);
 
     return data;
   }
 
-/**
- * Computes yaw error to the best visible AprilTag using field geometry.
- * Positive = target is to the left
- * Negative = target is to the right
- *
- * Units: radians
- */
-public OptionalDouble getTargetYawErrorRadians() {
-  for (VisionIOInputs input : inputs) {
-    if (!input.connected) continue;
+  /**
+   * Computes yaw error to the best visible AprilTag using field geometry.
+   * Positive = target is to the left
+   * Negative = target is to the right
+   *
+   * Units: radians
+   */
+  public OptionalDouble getTargetYawErrorRadians() {
+    for (VisionIOInputs input : inputs) {
+      if (!input.connected)
+        continue;
 
-    // Prefer MegaTag2, fallback to MegaTag1
-    var fiducials =
-        input.rawFiducialsMT2.length > 0
-            ? input.rawFiducialsMT2
-            : input.rawFiducialsMT1;
+      // Prefer MegaTag2, fallback to MegaTag1
+      var fiducials = input.rawFiducialsMT2.length > 0
+          ? input.rawFiducialsMT2
+          : input.rawFiducialsMT1;
 
-    if (fiducials.length == 0) continue;
+      if (fiducials.length == 0)
+        continue;
 
-    // Use the vision-estimated robot pose
-    Pose3d robotPose3d =
-        input.poseEstimateMT2 != null && input.poseEstimateMT2.isValid()
-            ? input.poseEstimateMT2.pose()
-            : input.poseEstimateMT1.pose();
+      // Use the vision-estimated robot pose
+      Pose3d robotPose3d = input.poseEstimateMT2 != null && input.poseEstimateMT2.isValid()
+          ? input.poseEstimateMT2.pose()
+          : input.poseEstimateMT1.pose();
 
-    var robotPose2d = robotPose3d.toPose2d();
+      var robotPose2d = robotPose3d.toPose2d();
 
-    // Pick closest tag
-    var bestTag = fiducials[0];
-    double minDist = bestTag.distToCamera();
+      // Pick closest tag
+      var bestTag = fiducials[0];
+      double minDist = bestTag.distToCamera();
 
-    for (int i = 1; i < fiducials.length; i++) {
-      if (fiducials[i].distToCamera() < minDist) {
-        bestTag = fiducials[i];
-        minDist = fiducials[i].distToCamera();
+      for (int i = 1; i < fiducials.length; i++) {
+        if (fiducials[i].distToCamera() < minDist) {
+          bestTag = fiducials[i];
+          minDist = fiducials[i].distToCamera();
+        }
       }
+
+      // Get tag field pose
+      var tagPoseOpt = FieldConstants.AprilTagLayoutType.OFFICIAL
+          .getLayout()
+          .getTagPose(bestTag.id());
+
+      if (tagPoseOpt.isEmpty())
+        continue;
+
+      var tagPose2d = tagPoseOpt.get().toPose2d();
+
+      // Vector from robot → tag
+      double dx = tagPose2d.getX() - robotPose2d.getX();
+      double dy = tagPose2d.getY() - robotPose2d.getY();
+
+      // Angle robot must face to look at tag
+      Rotation2d targetHeading = new Rotation2d(dx, dy);
+
+      // Yaw error = target heading - robot heading
+      return OptionalDouble.of(
+          robotPose2d.getRotation().minus(targetHeading).getRadians()
+
+      );
     }
 
-    // Get tag field pose
-    var tagPoseOpt =
-        FieldConstants.AprilTagLayoutType.OFFICIAL
-            .getLayout()
-            .getTagPose(bestTag.id());
-
-    if (tagPoseOpt.isEmpty()) continue;
-
-    var tagPose2d = tagPoseOpt.get().toPose2d();
-
-    // Vector from robot → tag
-    double dx = tagPose2d.getX() - robotPose2d.getX();
-    double dy = tagPose2d.getY() - robotPose2d.getY();
-
-    // Angle robot must face to look at tag
-    Rotation2d targetHeading = new Rotation2d(dx, dy);
-
-    // Yaw error = target heading - robot heading
-    return OptionalDouble.of(
-         robotPose2d.getRotation().minus(targetHeading).getRadians()
-
-    );
+    return OptionalDouble.empty();
   }
 
-  return OptionalDouble.empty();
-}
-
-public Pose2d getBestTagPose2d() {
+  public Pose2d getBestTagPose2d() {
     for (VisionIOInputs input : inputs) {
-        if (!input.connected) continue;
+      if (!input.connected)
+        continue;
 
-        var fiducials =
-            input.rawFiducialsMT2.length > 0
-                ? input.rawFiducialsMT2
-                : input.rawFiducialsMT1;
+      var fiducials = input.rawFiducialsMT2.length > 0
+          ? input.rawFiducialsMT2
+          : input.rawFiducialsMT1;
 
-        if (fiducials.length == 0) continue;
+      if (fiducials.length == 0)
+        continue;
 
-        // Choose closest tag
-        var bestTag = fiducials[0];
-        double minDist = bestTag.distToCamera();
-        for (int i = 1; i < fiducials.length; i++) {
-            if (fiducials[i].distToCamera() < minDist) {
-                bestTag = fiducials[i];
-                minDist = fiducials[i].distToCamera();
-            }
+      // Choose closest tag
+      var bestTag = fiducials[0];
+      double minDist = bestTag.distToCamera();
+      for (int i = 1; i < fiducials.length; i++) {
+        if (fiducials[i].distToCamera() < minDist) {
+          bestTag = fiducials[i];
+          minDist = fiducials[i].distToCamera();
         }
+      }
 
-        // Return field-relative Pose2d of tag
-        var tagPoseOpt = FieldConstants.AprilTagLayoutType.OFFICIAL.getLayout().getTagPose(bestTag.id());
-        if (tagPoseOpt.isPresent()) {
-            return tagPoseOpt.get().toPose2d();
-        }
+      // Return field-relative Pose2d of tag
+      var tagPoseOpt = FieldConstants.AprilTagLayoutType.OFFICIAL.getLayout().getTagPose(bestTag.id());
+      if (tagPoseOpt.isPresent()) {
+        return tagPoseOpt.get().toPose2d();
+      }
     }
     return null; // no valid tag
-}
-
-
-
-
+  }
 
   private VisionData simObservation(int cameraIndex, PoseObservation observation) {
     Pose3d robotPose = observation.poseEstimate().pose();
@@ -303,15 +298,14 @@ public Pose2d getBestTagPose2d() {
     }
 
     // Create and log vision data
-    VisionData data =
-        new VisionData(
-            measurements,
-            tagPoses,
-            acceptedTagPoses,
-            rejectedTagPoses,
-            robotPoses,
-            acceptedPoses,
-            rejectedPoses);
+    VisionData data = new VisionData(
+        measurements,
+        tagPoses,
+        acceptedTagPoses,
+        rejectedTagPoses,
+        robotPoses,
+        acceptedPoses,
+        rejectedPoses);
 
     String mtType = observation.poseEstimate().isMegaTag2() ? "/MegaTag2" : "/MegaTag1";
     logCameraData(cameraIndex, mtType, data);
@@ -348,9 +342,8 @@ public Pose2d getBestTagPose2d() {
   private List<VisionMeasurement> sortMeasurements(List<VisionMeasurement> measurements) {
     return measurements.stream()
         .sorted(
-            (vm1, vm2) ->
-                Double.compare(
-                    vm1.poseEstimate().timestampSeconds(), vm2.poseEstimate().timestampSeconds()))
+            (vm1, vm2) -> Double.compare(
+                vm1.poseEstimate().timestampSeconds(), vm2.poseEstimate().timestampSeconds()))
         .toList();
   }
 

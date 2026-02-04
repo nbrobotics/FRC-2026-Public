@@ -1,4 +1,4 @@
-package frc.robot.Commands;
+package frc.robot.Commands.drive;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Transform2d;
@@ -26,7 +26,7 @@ public class PathFindToAnyVision extends Command {
 
     @Override
     public void initialize() {
-        Pose2d targetPose = vision.getBestTagPose2d(); 
+        Pose2d targetPose = vision.getBestTagPose2d();
 
         if (targetPose == null) {
             pathCommand = null; // no valid target
@@ -34,10 +34,10 @@ public class PathFindToAnyVision extends Command {
         }
 
         Pose2d goalPose = targetPose.plus(
-                new Transform2d(new Translation2d(-distanceMeters, 0.0), targetPose.getRotation())
-        );
+                new Transform2d(new Translation2d(-distanceMeters, 0.0), targetPose.getRotation()));
 
-        pathCommand = AutoBuilder.pathfindToPose(goalPose, Constants.DriveConstants.PathPlannerConstants.pathConstraints);
+        pathCommand = AutoBuilder.pathfindToPose(goalPose,
+                Constants.DriveConstants.PathPlannerConstants.pathConstraints);
         pathCommand.initialize();
     }
 

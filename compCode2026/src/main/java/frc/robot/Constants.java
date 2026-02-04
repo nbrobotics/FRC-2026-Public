@@ -12,7 +12,6 @@ import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.RobotBase;
 
-
 /**
  * The Constants class provides a convenient place for teams to hold robot-wide
  * numerical or boolean
@@ -29,13 +28,13 @@ public final class Constants {
 
   public static final Mode simMode = Mode.SIM;
   public static final Mode currentMode = RobotBase.isReal() ? Mode.REAL : simMode;
-  
+
   public static final class DriveConstants {
     // Driving Parameters - Note that these are not the maximum capable speeds of
     // the robot, rather the allowed maximum speeds
-    public static final double kMaxSpeedMetersPerSecond = 0.5;
+    public static final double kMaxSpeedMetersPerSecond = 0.25;
     public static final double kMaxAngularSpeed = 0.125 * Math.PI; // radians per second
- 
+
     // Chassis configuration
     public static final double kTrackWidth = Units.inchesToMeters(26.5);
     // Distance between centers of right and left wheels on robot
@@ -67,10 +66,13 @@ public final class Constants {
     public static final boolean kGyroReversed = false;
 
     public static class PathPlannerConstants {
-        public static final PathConstraints pathConstraints = new PathConstraints(1, 1, Units.degreesToRadians(180), Units.degreesToRadians(180));
-            public static final PathConstraints netConstraints = new PathConstraints(3, 4, Units.degreesToRadians(360), Units.degreesToRadians(360));
-            public static final double pathGenerationToleranceMeters = 0.011; // Technically it's anything larger than 0.01, but I'm adding .001 just to be safe
-            public static final double LEDpathToleranceMeters = 0.03;
+      public static final PathConstraints pathConstraints = new PathConstraints(1, 1, Units.degreesToRadians(180),
+          Units.degreesToRadians(180));
+      public static final PathConstraints netConstraints = new PathConstraints(3, 4, Units.degreesToRadians(360),
+          Units.degreesToRadians(360));
+      public static final double pathGenerationToleranceMeters = 0.011; // Technically it's anything larger than 0.01,
+                                                                        // but I'm adding .001 just to be safe
+      public static final double LEDpathToleranceMeters = 0.03;
 
     }
   }
@@ -92,7 +94,6 @@ public final class Constants {
     public static final double feederD = 0.00;
     public static final double feederFF = 1;
 
-
     public static final double shooterMaxVelo = 9000;
     public static final double shooterMaxAccel = 2000;
     public static final double shooterAllowedErr = 5000;
@@ -108,7 +109,7 @@ public final class Constants {
     public static final double PASSING = 2000;
     public static final double SHORT_SHOT = 3000;
     public static final double LONG_SHOT = 9000;
-    
+
     // TODO: Add hood angles later if needed
     public enum ShooterState {
       PASSING(ShooterConstants.PASSING),
@@ -132,7 +133,6 @@ public final class Constants {
       }
     }
 
-  
     public static final double FEEDING = 1000;
     public static final double REVERSING = -1000;
     public static final double IDLEFEED = 0.0;
@@ -149,15 +149,13 @@ public final class Constants {
       }
     }
 
-
-
   }
+
   public static boolean disableHAL = false;
 
   public static void disableHAL() {
     disableHAL = true;
   }
-
 
   public static final class ModuleConstants {
     // The MAXSwerve module can be configured with one of three pinion gears: 12T,
