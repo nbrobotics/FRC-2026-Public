@@ -191,26 +191,26 @@ public class RobotContainer {
                                 vision));
 
         new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
-                .whileTrue(new AimAtVisionTarget(m_robotDrive, vision, () -> -m_driverController.getLeftY(),
-                        () -> -m_driverController.getLeftX()));
+                .whileTrue(new AimAtVisionTarget(m_robotDrive, vision, () -> -m_driverController.getLeftY() / 10 ,
+                        () -> -m_driverController.getLeftX() / 10));
 
-        new JoystickButton(m_driverController, Button.kL1.value)
-                .onTrue(
-                        PathfindToVision.create(
-                                m_robotDrive,
-                                FieldConstants.AprilTagLayoutType.OFFICIAL
-                                        .getLayout()
-                                        .getTagPose(26)
-                                        .get()
-                                        .toPose2d()));
+        // new JoystickButton(m_driverController, Button.kL1.value)
+        //         .onTrue(
+        //                 PathfindToVision.create(
+        //                         m_robotDrive,
+        //                         FieldConstants.AprilTagLayoutType.OFFICIAL
+        //                                 .getLayout()
+        //                                 .getTagPose(26)
+        //                                 .get()
+        //                                 .toPose2d()));
 
-        new JoystickButton(m_driverController, Button.kR1.value)
-                .onTrue(
-                        new AutoAlign(m_robotDrive, vision, FieldConstants.AprilTagLayoutType.OFFICIAL
-                                .getLayout()
-                                .getTagPose(26)
-                                .get()
-                                .toPose2d()));
+//         new JoystickButton(m_driverController, Button.kR1.value)
+//                 .onTrue(
+//                         new AutoAlign(m_robotDrive, vision, FieldConstants.AprilTagLayoutType.OFFICIAL
+//                                 .getLayout()
+//                                 .getTagPose(26)
+//                                 .get()
+//                                 .toPose2d()));
     }
 
     /**

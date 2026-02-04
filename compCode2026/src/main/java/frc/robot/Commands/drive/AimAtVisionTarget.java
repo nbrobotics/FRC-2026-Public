@@ -16,7 +16,7 @@ public class AimAtVisionTarget extends Command {
   private final DoubleSupplier xSupplier;
   private final DoubleSupplier ySupplier;
 
-  private final PIDController yawPID = new PIDController(3.5, 0.0, 0.25);
+  private final PIDController yawPID = new PIDController(1.7, 0.0, 0.25);
 
   public AimAtVisionTarget(
       DriveSubsystem drive,
@@ -57,7 +57,7 @@ public class AimAtVisionTarget extends Command {
         xSpeed,
         ySpeed,
         omega,
-        true);
+        false);
   }
 
   @Override
@@ -67,6 +67,6 @@ public class AimAtVisionTarget extends Command {
 
   @Override
   public void end(boolean interrupted) {
-    drive.drive(0.0, 0.0, 0.0, true);
+    drive.drive(0.0, 0.0, 0.0, false);
   }
 }
