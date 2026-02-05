@@ -151,6 +151,37 @@ public final class Constants {
 
   }
 
+  public static final class IntakeConstants {
+    public static final int kIntakeCanID = 15;
+    public static final int kPivotCanID = 16;
+
+    public static final double pivotP = 2;
+    public static final double pivotI = 0.0;
+    public static final double pivotD = 0.125;
+    public static final double pivotFF = 0.0;
+
+    public static final double intakePower = 0.6;
+
+    public static final double pivotMaxVelo = 1500; // degrees per second
+    public static final double pivotMaxAccel = 500; // degrees per second squared
+    public static final double pivotAllowedErr = 1; // degrees
+
+    public static final double INTAKE_DOWN = 7.12;
+    public static final double INTAKE_UP = 0.0;
+
+    public enum PivotState {
+      INTAKE_DOWN(IntakeConstants.INTAKE_DOWN),
+      INTAKE_UP(IntakeConstants.INTAKE_UP);
+
+      public final double setpoint;
+
+      private PivotState(double setpoint) {
+        this.setpoint = setpoint;
+      }
+    }
+
+  }
+
   public static boolean disableHAL = false;
 
   public static void disableHAL() {
