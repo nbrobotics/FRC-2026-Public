@@ -165,15 +165,37 @@ public class RobotContainer {
                         () -> m_robotDrive.zeroHeading(),
                         m_robotDrive));
         
-        new JoystickButton(m_driverController, Button.kL1.value)
-                .whileTrue(
-                        new TurnToVisionTarget(
-                                m_robotDrive,
-                                vision));
+        // new JoystickButton(m_driverController, Button.kL1.value)
+        //         .whileTrue(
+        //                 new TurnToVisionTarget(
+        //                         m_robotDrive,
+        //                         vision));
 
         new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
                 .whileTrue(new AimAtVisionTarget(m_robotDrive, vision, () -> -m_driverController.getLeftY() / 10 ,
                         () -> -m_driverController.getLeftX() / 10));
+
+        new JoystickButton(m_driverController, Button.kR1.value)
+                .onTrue(new setIntakePivot(m_intake, PivotState.INTAKE_DOWN));
+
+        new JoystickButton(m_driverController, Button.kL1.value)
+                .onTrue(new setIntakePivot(m_intake, PivotState.INTAKE_UP));
+
+        new JoystickButton(m_driverController, XboxController.Button.kA.value)
+                .onTrue(new RunCommand(
+                        () -> m_intake.resetEncoder(),
+                        m_intake));
+
+        new Trigger (() -> m_driverController.getRightTriggerAxis() > 0.5)
+                .whileTrue(new RunCommand(
+                       () -> m_intake.runIntake(), 
+                       m_intake));
+
+         new Trigger (() -> m_driverController.getRightTriggerAxis() == 0)
+                .whileTrue(new RunCommand(
+                       () -> m_intake.stopIntake(), 
+                       m_intake));
+    
 
          // Set shooter states when right trigger is held
         new Trigger(() -> m_operatorController.getRightTriggerAxis() > 0.5)
@@ -191,18 +213,17 @@ public class RobotContainer {
 
         // Reverse feeders when R1 is held
         new JoystickButton(m_operatorController, Button.kR1.value)
-                .whileTrue(new RunCommand(
+                .onTrue(new RunCommand(
                         () -> m_shooter.reverseFeeders(),
                         m_shooter));
-
-        new JoystickButton(m_operatorController, Button.kL1.value)
-                .onTrue(new setIntakePivot(m_intake, PivotState.INTAKE_DOWN));
-
-        new Trigger (() -> m_operatorController.getLeftTriggerAxis() > 0.5)
-                .whileTrue(new RunCommand(
-                       () -> m_intake.runIntake(), 
-                       m_intake));
+        
+        new JoystickButton(m_operatorController, Button.kR1.value)
+                .onFalse(new RunCommand(
+                        () -> m_shooter.stopFeeders(),
+                        m_shooter));
     }
+
+        
 
     /**
      * Use this to pass the autonomous command to the main {@link Robot} class.
