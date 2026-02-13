@@ -6,6 +6,7 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.SparkClosedLoopController;
@@ -35,6 +36,13 @@ public class IntakeSubsystem extends SubsystemBase {
 
         pivotPID = pivotMotor.getClosedLoopController();
         pivotEncoder = pivotMotor.getEncoder();
+    }
+
+    @Override
+    public void periodic() {
+        SmartDashboard.putNumber("Pivot Encoder", pivotEncoder.getPosition());
+        SmartDashboard.putString("Pivot State", currentState.toString());
+
     }
 
     public void runIntake() {

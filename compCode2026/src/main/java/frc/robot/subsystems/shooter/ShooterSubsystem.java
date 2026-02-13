@@ -6,6 +6,7 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.SparkClosedLoopController;
@@ -58,6 +59,14 @@ public class ShooterSubsystem extends SubsystemBase {
         frontFeederPID = frontFeeder.getClosedLoopController();
         frontFeederEncoder = frontFeeder.getEncoder();
 
+    }
+    @Override
+    public void periodic() {
+        // This method will be called once per scheduler run
+        SmartDashboard.putNumber("Shooter 1 RPM", getShooter1RPM());
+        SmartDashboard.putNumber("Shooter 2 RPM", getShooter2RPM());
+        SmartDashboard.putString("Shooter State", currentState1.toString());
+        SmartDashboard.putString("Feeder State", currentState2.toString());
     }
 
     public void setShooterState(ShooterConstants.ShooterState shooterState) {
