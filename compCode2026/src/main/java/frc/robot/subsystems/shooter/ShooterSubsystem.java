@@ -65,8 +65,8 @@ public class ShooterSubsystem extends SubsystemBase {
         // This method will be called once per scheduler run
         SmartDashboard.putNumber("Shooter 1 RPM", getShooter1RPM());
         SmartDashboard.putNumber("Shooter 2 RPM", getShooter2RPM());
-        SmartDashboard.putString("Shooter State", currentState1.toString());
-        SmartDashboard.putString("Feeder State", currentState2.toString());
+        // SmartDashboard.putData("Shooter State", currentState1);
+        // SmartDashboard.putString("Feeder State", currentState2.name());
     }
 
     public void setShooterState(ShooterConstants.ShooterState shooterState) {

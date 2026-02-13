@@ -41,7 +41,7 @@ public class IntakeSubsystem extends SubsystemBase {
     @Override
     public void periodic() {
         SmartDashboard.putNumber("Pivot Encoder", pivotEncoder.getPosition());
-        SmartDashboard.putString("Pivot State", currentState.toString());
+        // SmartDashboard.putString("Pivot State", currentState.name());
 
     }
 
