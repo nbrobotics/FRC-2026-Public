@@ -102,6 +102,10 @@ public class RobotContainer {
         NamedCommands.registerCommand("fireBall", new setShooterState(m_shooter, ShooterState.LONG_SHOT));
         NamedCommands.registerCommand("stopBall", new setShooterState(m_shooter, ShooterState.IDLE));
         NamedCommands.registerCommand("alignToTarget", new TurnToVisionTarget(m_robotDrive, vision));
+        NamedCommands.registerCommand("intakeDown", new setIntakePivot(m_intake, PivotState.INTAKE_DOWN));
+        NamedCommands.registerCommand("runIntake", new RunCommand(() -> m_intake.runIntake(), m_intake));
+        NamedCommands.registerCommand("stopIntake", new RunCommand(() -> m_intake.stopIntake(), m_intake));
+        
         // Configure the button bindings
         configureButtonBindings();
 
