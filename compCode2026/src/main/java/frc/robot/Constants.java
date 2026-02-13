@@ -32,7 +32,7 @@ public final class Constants {
   public static final class DriveConstants {
     // Driving Parameters - Note that these are not the maximum capable speeds of
     // the robot, rather the allowed maximum speeds
-    public static final double kMaxSpeedMetersPerSecond = 0.25;
+    public static final double kMaxSpeedMetersPerSecond = 0.125;
     public static final double kMaxAngularSpeed = 0.125 * Math.PI; // radians per second
 
     // Chassis configuration
@@ -87,16 +87,16 @@ public final class Constants {
     public static final double shooterP = 0.0003;
     public static final double shooterI = 0.00;
     public static final double shooterD = 0.00005;
-    public static final double shooterFF = 1.4;
+    public static final double shooterFF = 1.7;
 
     public static final double feederP = 0.0002;
     public static final double feederI = 0.00;
     public static final double feederD = 0.00;
-    public static final double feederFF = 1;
+    public static final double feederFF = 1.5;
 
     public static final double shooterMaxVelo = 9000;
     public static final double shooterMaxAccel = 2000;
-    public static final double shooterAllowedErr = 5000;
+    public static final double shooterAllowedErr = 4500;
 
     public static final double feederMaxVelo = 3000;
     public static final double feederMaxAccel = 500;
@@ -146,6 +146,37 @@ public final class Constants {
 
       private FeederState(double speedRpm) {
         this.speedRpm = speedRpm;
+      }
+    }
+
+  }
+
+  public static final class IntakeConstants {
+    public static final int kIntakeCanID = 15;
+    public static final int kPivotCanID = 16;
+
+    public static final double pivotP = 2;
+    public static final double pivotI = 0.0;
+    public static final double pivotD = 0.125;
+    public static final double pivotFF = 0.0;
+
+    public static final double intakePower = -0.5;
+
+    public static final double pivotMaxVelo = 1500; // degrees per second
+    public static final double pivotMaxAccel = 500; // degrees per second squared
+    public static final double pivotAllowedErr = 0.05; // degrees
+
+    public static final double INTAKE_DOWN = 8.2;
+    public static final double INTAKE_UP = 0.5;
+
+    public enum PivotState {
+      INTAKE_DOWN(IntakeConstants.INTAKE_DOWN),
+      INTAKE_UP(IntakeConstants.INTAKE_UP);
+
+      public final double setpoint;
+
+      private PivotState(double setpoint) {
+        this.setpoint = setpoint;
       }
     }
 

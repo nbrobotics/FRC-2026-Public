@@ -6,6 +6,7 @@ import com.revrobotics.spark.FeedbackSensor;
 import com.revrobotics.spark.config.AbsoluteEncoderConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 
+import frc.robot.Constants.IntakeConstants;
 import frc.robot.Constants.ModuleConstants;
 import frc.robot.Constants.ShooterConstants;
 
@@ -172,4 +173,43 @@ public final class Configs {
 
                 }
         }
+        public static final class intakeSubsystem {
+
+                public static final SparkMaxConfig intakeConfig = new SparkMaxConfig();
+                public static final SparkMaxConfig pivotConfig = new SparkMaxConfig();
+
+                static {
+
+                        intakeConfig
+                                        .idleMode(IdleMode.kCoast)
+                                        .smartCurrentLimit(30);
+
+                        pivotConfig
+                                        .idleMode(IdleMode.kBrake)
+                                        .smartCurrentLimit(30);
+
+                        pivotConfig.closedLoop
+                                        .feedbackSensor(FeedbackSensor.kPrimaryEncoder)
+                                        .pid(IntakeConstants.pivotP,
+                                                        ShooterConstants.shooterI,
+                                                        IntakeConstants.pivotD)
+                                        .outputRange(-1, 1)
+
+                                        .p(IntakeConstants.pivotP, ClosedLoopSlot.kSlot1)
+                                        .i(IntakeConstants.pivotI, ClosedLoopSlot.kSlot1)
+                                        .d(IntakeConstants.pivotD, ClosedLoopSlot.kSlot1).feedForward
+                                        .kV(IntakeConstants.pivotFF, ClosedLoopSlot.kSlot1);
+                        pivotConfig.closedLoop.maxMotion
+                                        .cruiseVelocity(IntakeConstants.pivotMaxVelo)
+                                        .maxAcceleration(IntakeConstants.pivotMaxAccel)
+                                        .allowedProfileError(IntakeConstants.pivotAllowedErr)
+                                        .cruiseVelocity(IntakeConstants.pivotMaxVelo, ClosedLoopSlot.kSlot1)
+                                        .maxAcceleration(IntakeConstants.pivotMaxAccel, ClosedLoopSlot.kSlot1)
+                                        .allowedProfileError(IntakeConstants.pivotAllowedErr, ClosedLoopSlot.kSlot1);
+
+                }
+
+
+        }
+
 }
