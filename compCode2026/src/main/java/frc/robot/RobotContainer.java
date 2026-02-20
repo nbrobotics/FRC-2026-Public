@@ -176,14 +176,19 @@ public class RobotContainer {
         //                         vision));
 
         new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
-                .whileTrue(new AimAtVisionTarget(m_robotDrive, vision, () -> -m_driverController.getLeftY() / 10 ,
-                        () -> -m_driverController.getLeftX() / 10));
+                .whileTrue(new AimAtVisionTarget(m_robotDrive, vision, () -> -m_driverController.getLeftY() / 2 ,
+                        () -> -m_driverController.getLeftX() / 2));
 
         new JoystickButton(m_driverController, Button.kR1.value)
                 .onTrue(new setIntakePivot(m_intake, PivotState.INTAKE_DOWN));
 
         new JoystickButton(m_driverController, Button.kL1.value)
                 .onTrue(new setIntakePivot(m_intake, PivotState.INTAKE_UP));
+
+        new JoystickButton(m_driverController, XboxController.Button.kB.value)
+                .whileTrue(new RunCommand(
+                       () -> m_intake.reverseIntake(), 
+                       m_intake));
 
         new JoystickButton(m_driverController, XboxController.Button.kA.value)
                 .onTrue(new RunCommand(
@@ -205,9 +210,16 @@ public class RobotContainer {
         new Trigger(() -> m_operatorController.getRightTriggerAxis() > 0.5)
                 .whileTrue(new setShooterState(m_shooter, ShooterState.LONG_SHOT));
 
+        // if (m_shooter.shooterAtSpeed()== true) {
+        //     new JoystickButton(m_operatorController, Button.kR1.value)
+        //         .onTrue(new RunCommand(
+        //                 () -> m_shooter.runFeeders(),
+        //                 m_shooter));
+        // }
+
         // Set shooter to IDLE when right trigger is released
-        new Trigger(() -> m_operatorController.getRightTriggerAxis() == 0.0)
-                .whileTrue(new setShooterState(m_shooter, ShooterState.IDLE));
+        // new Trigger(() -> m_operatorController.getRightTriggerAxis() == 0.0)
+        //         .whileTrue(new setShooterState(m_shooter, ShooterState.IDLE));
 
         // Stop feeders when right trigger is released
         new Trigger(() -> m_operatorController.getRightTriggerAxis() == 0.0)
@@ -225,6 +237,7 @@ public class RobotContainer {
                 .onFalse(new RunCommand(
                         () -> m_shooter.stopFeeders(),
                         m_shooter));
+
     }
 
         

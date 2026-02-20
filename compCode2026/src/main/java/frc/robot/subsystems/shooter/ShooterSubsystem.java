@@ -107,8 +107,8 @@ public class ShooterSubsystem extends SubsystemBase {
         return shooter2Encoder.getVelocity();
     }
 
-    public boolean shooterAtSpeed() {
-        double error2 = Math.abs(getShooter2RPM() - currentState1.speedRpm);
+    public boolean shooterAtSpeed(double speed) {
+       double error2 = Math.abs(getShooter2RPM() - speed);
         return error2 < ShooterConstants.shooterAllowedErr;
 
     }

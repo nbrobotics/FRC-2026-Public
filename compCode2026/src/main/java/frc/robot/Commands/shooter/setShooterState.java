@@ -21,9 +21,13 @@ public class setShooterState extends Command {
 
     @Override
     public void execute() {
-        if (Math.abs(m_shooter.getShooter2RPM() - targetShooterState.speedRpm) < ShooterConstants.shooterAllowedErr) {
+        if (m_shooter.shooterAtSpeed(targetShooterState.speedRpm) == true) {
             m_shooter.runFeeders();
-        }
-
+        } 
+    }
+    
+    @Override
+    public void end(boolean interrupted) {
+        m_shooter.stopShooter();
     }
 }

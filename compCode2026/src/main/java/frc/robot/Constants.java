@@ -4,6 +4,7 @@
 
 package frc.robot;
 
+import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.path.PathConstraints;
 
 import edu.wpi.first.math.geometry.Translation2d;
@@ -32,7 +33,7 @@ public final class Constants {
   public static final class DriveConstants {
     // Driving Parameters - Note that these are not the maximum capable speeds of
     // the robot, rather the allowed maximum speeds
-    public static final double kMaxSpeedMetersPerSecond = 0.125;
+    public static final double kMaxSpeedMetersPerSecond = 0.25;
     public static final double kMaxAngularSpeed = 0.125 * Math.PI; // radians per second
 
     // Chassis configuration
@@ -103,12 +104,12 @@ public final class Constants {
     public static final double feederAllowedErr = 50;
 
     public static final double shooterPower = 0.8;
-    public static final double feederPower = 0.2;
+    public static final double feederPower = 0.45;
 
     public static final double IDLE = 0.0;
     public static final double PASSING = 2000;
     public static final double SHORT_SHOT = 3000;
-    public static final double LONG_SHOT = 5850;
+    public static final double LONG_SHOT = 6000;
 
     // TODO: Add hood angles later if needed
     public enum ShooterState {
@@ -160,13 +161,13 @@ public final class Constants {
     public static final double pivotD = 0.125;
     public static final double pivotFF = 0.0;
 
-    public static final double intakePower = -0.65;
+    public static final double intakePower = -0.675;
 
     public static final double pivotMaxVelo = 1500; // degrees per second
     public static final double pivotMaxAccel = 500; // degrees per second squared
     public static final double pivotAllowedErr = 0.05; // degrees
 
-    public static final double INTAKE_DOWN = 8.3;
+    public static final double INTAKE_DOWN = 8.6;
     public static final double INTAKE_UP = 0.5;
 
     public enum PivotState {
@@ -231,6 +232,10 @@ public final class Constants {
     public static final double kPXController = 1;
     public static final double kPYController = 1;
     public static final double kPThetaController = 1;
+
+     public static final PIDConstants kTranslationPID = new PIDConstants(1.9, 0.0, 0.065); // Translation PID constants
+             
+    public static final PIDConstants kRotationPID =  new PIDConstants(0.128, 0.0, 0.05);  // Rotation PID constants
 
     // Constraint for the motion profiled robot angle controller
     public static final TrapezoidProfile.Constraints kThetaControllerConstraints = new TrapezoidProfile.Constraints(
