@@ -4,8 +4,6 @@ import com.revrobotics.spark.SparkBase.PersistMode;
 import com.revrobotics.spark.SparkBase.ResetMode;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
-
-import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import com.revrobotics.RelativeEncoder;
@@ -13,7 +11,6 @@ import com.revrobotics.spark.SparkClosedLoopController;
 import frc.robot.Configs;
 import frc.robot.Constants.IntakeConstants;
 import frc.robot.Constants.IntakeConstants.PivotState;
-import frc.robot.Constants.ShooterConstants;
 
 public class IntakeSubsystem extends SubsystemBase {
 
@@ -22,6 +19,7 @@ public class IntakeSubsystem extends SubsystemBase {
 
     private final SparkClosedLoopController pivotPID;
     private final RelativeEncoder pivotEncoder;
+    @SuppressWarnings("unused")
     private PivotState currentState;
 
     @SuppressWarnings("removal")

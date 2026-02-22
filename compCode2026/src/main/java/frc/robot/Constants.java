@@ -98,6 +98,7 @@ public final class Constants {
     public static final double shooterMaxVelo = 6150;
     public static final double shooterMaxAccel = 3000;
     public static final double shooterAllowedErr = 500;
+    public static final double ballExitVelo = 8.0;
 
     public static final double feederMaxVelo = 3000;
     public static final double feederMaxAccel = 500;

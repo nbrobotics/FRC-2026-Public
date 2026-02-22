@@ -22,14 +22,10 @@ import frc.robot.subsystems.shooter.ShooterSubsystem;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionIO;
 import frc.robot.subsystems.vision.VisionIOPhotonVision;
-import frc.robot.util.FieldConstants;
 import frc.robot.Commands.setIntakePivot;
 import frc.robot.Commands.drive.AimAtVisionTarget;
-import frc.robot.Commands.drive.AutoAlign;
-import frc.robot.Commands.drive.PathfindToVision;
 import frc.robot.Commands.drive.TurnToVisionTarget;
 import frc.robot.Commands.shooter.setShooterState;
-import frc.robot.Commands.shooter.shootAndIntake;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.RunCommand;
@@ -168,12 +164,6 @@ public class RobotContainer {
                 .whileTrue(new InstantCommand(
                         () -> m_robotDrive.zeroHeading(),
                         m_robotDrive));
-        
-        // new JoystickButton(m_driverController, Button.kL1.value)
-        //         .whileTrue(
-        //                 new TurnToVisionTarget(
-        //                         m_robotDrive,
-        //                         vision));
 
         new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
                 .whileTrue(new AimAtVisionTarget(m_robotDrive, vision, () -> -m_driverController.getLeftY() / 2 ,
@@ -229,7 +219,7 @@ public class RobotContainer {
 
         // Reverse feeders when R1 is held
         new JoystickButton(m_operatorController, Button.kR1.value)
-                .onTrue(new RunCommand(
+                .whileTrue(new RunCommand(
                         () -> m_shooter.reverseFeeders(),
                         m_shooter));
         

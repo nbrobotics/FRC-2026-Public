@@ -133,6 +133,11 @@ public class ShooterSubsystem extends SubsystemBase {
         shooterMotor2.set(ShooterConstants.shooterPower);
     }
 
+    public void setRPM(double rpm) {
+        shooter1PID.setSetpoint(-rpm, SparkMax.ControlType.kMAXMotionVelocityControl);
+        shooter2PID.setSetpoint(rpm, SparkMax.ControlType.kMAXMotionVelocityControl);
+    }
+
     public void runFeeders() {
         backFeeder.set(ShooterConstants.feederPower * 1.5);
         frontFeeder.set(-ShooterConstants.feederPower * 1.5);
