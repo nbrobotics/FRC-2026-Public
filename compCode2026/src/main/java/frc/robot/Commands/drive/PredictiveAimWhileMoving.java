@@ -17,7 +17,7 @@ public class PredictiveAimWhileMoving extends Command {
     private final DoubleSupplier xSupplier;
     private final DoubleSupplier ySupplier;
 
-    private final PIDController headingPID = new PIDController(1, 0.075, 0.15);
+    private final PIDController headingPID = new PIDController(2.5, 0.05, 0.15);
 
     public PredictiveAimWhileMoving(
         DriveSubsystem drive,
@@ -30,6 +30,7 @@ public class PredictiveAimWhileMoving extends Command {
 
         addRequirements(drive);
 
+        
         headingPID.enableContinuousInput(-Math.PI, Math.PI);
         headingPID.setTolerance(Math.toRadians(1.5));
     }
@@ -63,7 +64,7 @@ public class PredictiveAimWhileMoving extends Command {
         double distance = Math.hypot(dx, dy);
 
         // Approximate flight time (tuning constant)
-        double shooterVelocity = 8.0; // meters/sec
+        double shooterVelocity = 5.0; // meters/sec
         double flightTime = distance / shooterVelocity;
 
         // Compute field-relative robot velocity using robot-relative speeds
@@ -78,15 +79,19 @@ public class PredictiveAimWhileMoving extends Command {
         double leadX = vx * flightTime;
         double leadY = vy * flightTime;
 
-        double correctedDx = dx - leadX;
-        double correctedDy = dy - leadY;
+        double correctedDx = dx + leadX;
+        double correctedDy = dy + leadY;
 
         // Compute desired heading
         double targetAngle = Math.atan2(correctedDy, correctedDx);
 
         double currentHeading = pose.getRotation().getRadians();
 
-        double omega = headingPID.calculate(currentHeading, targetAngle);
+        double error = targetAngle - currentHeading;
+        // Normalize to [-π, π]
+        error = MathUtil.angleModulus(error);
+
+        double omega = headingPID.calculate(error, 0.0);
         omega = MathUtil.clamp(omega, -4.0, 4.0);
 
         // Drive robot
@@ -105,6 +110,6 @@ public class PredictiveAimWhileMoving extends Command {
 
     @Override
     public void end(boolean interrupted) {
-        drive.drive(0, 0, 0, true);
+        drive.drive(0, 0, 0, false);
     }
 }

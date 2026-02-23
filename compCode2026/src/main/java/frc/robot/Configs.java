@@ -185,7 +185,7 @@ public final class Configs {
                                         .smartCurrentLimit(30);
 
                         pivotConfig
-                                        .idleMode(IdleMode.kBrake)
+                                        .idleMode(IdleMode.kCoast)
                                         .smartCurrentLimit(30);
 
                         pivotConfig.closedLoop

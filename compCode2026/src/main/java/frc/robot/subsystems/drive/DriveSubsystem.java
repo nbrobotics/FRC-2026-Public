@@ -76,7 +76,7 @@ public class DriveSubsystem extends SubsystemBase {
       new Pose2d());
 
   private Trigger estimatorTrigger = new Trigger(() -> poseEstimator != null)
-      .and(() -> Constants.currentMode == Mode.REPLAY);
+      .and(() -> Constants.currentMode == Mode.REAL);
 
   public AngularVelocity gyroRate = RotationsPerSecond.of(0.0);
 
@@ -141,14 +141,14 @@ public class DriveSubsystem extends SubsystemBase {
   @Override
   public void periodic() {
     // Update the odometry in the periodic block
-    m_odometry.update(
-        Rotation2d.fromDegrees(m_gyro.getAngle()),
-        new SwerveModulePosition[] {
-            m_frontLeft.getPosition(),
-            m_frontRight.getPosition(),
-            m_rearLeft.getPosition(),
-            m_rearRight.getPosition()
-        });
+    // m_odometry.update(
+    //     Rotation2d.fromDegrees(m_gyro.getAngle()),
+    //     new SwerveModulePosition[] {
+    //         m_frontLeft.getPosition(),
+    //         m_frontRight.getPosition(),
+    //         m_rearLeft.getPosition(),
+    //         m_rearRight.getPosition()
+    //     });
 
     poseEstimator.update(Rotation2d.fromDegrees(m_gyro.getAngle()), new SwerveModulePosition[] {
         m_frontLeft.getPosition(),
@@ -163,9 +163,13 @@ public class DriveSubsystem extends SubsystemBase {
    *
    * @return The pose.
    */
-  public Pose2d getPose() {
-    return m_odometry.getPoseMeters();
-  }
+//   public Pose2d getPose() {
+//     return poseEstimator.getEstimatedPosition();
+// }
+
+// public Pose2d getPose() {
+//     return m_odometry.getPoseMeters(); // ignores vision!
+// }
 
   /**
    * Resets the odometry to the specified pose.
@@ -310,7 +314,7 @@ public class DriveSubsystem extends SubsystemBase {
 
   /** Returns the latest estimated pose from the pose estimator. */
   @AutoLogOutput(key = "EstimatedPose")
-  public Pose2d getVisPose() {
+  public Pose2d getPose() {
     return poseEstimator.getEstimatedPosition();
   }
 
