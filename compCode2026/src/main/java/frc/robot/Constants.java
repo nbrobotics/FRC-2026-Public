@@ -4,6 +4,7 @@
 
 package frc.robot;
 
+import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.path.PathConstraints;
 
 import edu.wpi.first.math.geometry.Translation2d;
@@ -32,7 +33,7 @@ public final class Constants {
   public static final class DriveConstants {
     // Driving Parameters - Note that these are not the maximum capable speeds of
     // the robot, rather the allowed maximum speeds
-    public static final double kMaxSpeedMetersPerSecond = 0.125;
+    public static final double kMaxSpeedMetersPerSecond = 0.25;
     public static final double kMaxAngularSpeed = 0.125 * Math.PI; // radians per second
 
     // Chassis configuration
@@ -84,31 +85,32 @@ public final class Constants {
     public static final int kBackFeederCanID = 13;
     public static final int kFrontFeederCanID = 14;
 
-    public static final double shooterP = 0.0003;
-    public static final double shooterI = 0.00;
-    public static final double shooterD = 0.00005;
-    public static final double shooterFF = 1.7;
+    public static final double shooterP = 0.000466;
+    public static final double shooterI = 0.00000125;
+    public static final double shooterD = 0.000025;
+    public static final double shooterFF = 5.2;
 
     public static final double feederP = 0.0002;
     public static final double feederI = 0.00;
     public static final double feederD = 0.00;
     public static final double feederFF = 1.5;
 
-    public static final double shooterMaxVelo = 9000;
-    public static final double shooterMaxAccel = 2000;
-    public static final double shooterAllowedErr = 4500;
+    public static final double shooterMaxVelo = 6150;
+    public static final double shooterMaxAccel = 3000;
+    public static final double shooterAllowedErr = 500;
+    public static final double ballExitVelo = 8.0;
 
     public static final double feederMaxVelo = 3000;
     public static final double feederMaxAccel = 500;
     public static final double feederAllowedErr = 50;
 
     public static final double shooterPower = 0.8;
-    public static final double feederPower = 0.3;
+    public static final double feederPower = 0.45;
 
     public static final double IDLE = 0.0;
     public static final double PASSING = 2000;
     public static final double SHORT_SHOT = 3000;
-    public static final double LONG_SHOT = 9000;
+    public static final double LONG_SHOT = 3600;
 
     // TODO: Add hood angles later if needed
     public enum ShooterState {
@@ -160,13 +162,13 @@ public final class Constants {
     public static final double pivotD = 0.125;
     public static final double pivotFF = 0.0;
 
-    public static final double intakePower = -0.5;
+    public static final double intakePower = -0.675;
 
     public static final double pivotMaxVelo = 1500; // degrees per second
     public static final double pivotMaxAccel = 500; // degrees per second squared
     public static final double pivotAllowedErr = 0.05; // degrees
 
-    public static final double INTAKE_DOWN = 8.2;
+    public static final double INTAKE_DOWN = 37.6;
     public static final double INTAKE_UP = 0.5;
 
     public enum PivotState {
@@ -231,6 +233,10 @@ public final class Constants {
     public static final double kPXController = 1;
     public static final double kPYController = 1;
     public static final double kPThetaController = 1;
+
+     public static final PIDConstants kTranslationPID = new PIDConstants(1.9, 0.0, 0.065); // Translation PID constants
+             
+    public static final PIDConstants kRotationPID =  new PIDConstants(0.128, 0.0, 0.05);  // Rotation PID constants
 
     // Constraint for the motion profiled robot angle controller
     public static final TrapezoidProfile.Constraints kThetaControllerConstraints = new TrapezoidProfile.Constraints(

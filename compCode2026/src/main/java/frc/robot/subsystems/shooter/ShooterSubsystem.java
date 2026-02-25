@@ -6,6 +6,7 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.SparkClosedLoopController;
@@ -59,6 +60,14 @@ public class ShooterSubsystem extends SubsystemBase {
         frontFeederEncoder = frontFeeder.getEncoder();
 
     }
+    @Override
+    public void periodic() {
+        // This method will be called once per scheduler run
+        SmartDashboard.putNumber("Shooter 1 RPM", getShooter1RPM());
+        SmartDashboard.putNumber("Shooter 2 RPM", getShooter2RPM());
+        // SmartDashboard.putData("Shooter State", currentState1);
+        // SmartDashboard.putString("Feeder State", currentState2.name());
+    }
 
     public void setShooterState(ShooterConstants.ShooterState shooterState) {
         currentState1 = shooterState;
@@ -98,8 +107,8 @@ public class ShooterSubsystem extends SubsystemBase {
         return shooter2Encoder.getVelocity();
     }
 
-    public boolean shooterAtSpeed() {
-        double error2 = Math.abs(getShooter2RPM() - currentState1.speedRpm);
+    public boolean shooterAtSpeed(double speed) {
+       double error2 = Math.abs(getShooter2RPM() - speed);
         return error2 < ShooterConstants.shooterAllowedErr;
 
     }
@@ -122,6 +131,11 @@ public class ShooterSubsystem extends SubsystemBase {
     public void runShooters() {
         shooterMotor1.set(-ShooterConstants.shooterPower);
         shooterMotor2.set(ShooterConstants.shooterPower);
+    }
+
+    public void setRPM(double rpm) {
+        shooter1PID.setSetpoint(-rpm, SparkMax.ControlType.kMAXMotionVelocityControl);
+        shooter2PID.setSetpoint(rpm, SparkMax.ControlType.kMAXMotionVelocityControl);
     }
 
     public void runFeeders() {

@@ -16,7 +16,7 @@ public class AimAtVisionTarget extends Command {
   private final DoubleSupplier xSupplier;
   private final DoubleSupplier ySupplier;
 
-  private final PIDController yawPID = new PIDController(1.7, 0.0, 0.25);
+  private final PIDController yawPID = new PIDController(1, 0.075, 0.15);
 
   public AimAtVisionTarget(
       DriveSubsystem drive,
@@ -31,7 +31,7 @@ public class AimAtVisionTarget extends Command {
     addRequirements(drive);
 
     yawPID.enableContinuousInput(-Math.PI, Math.PI);
-    yawPID.setTolerance(Math.toRadians(1.0));
+    yawPID.setTolerance(Math.toRadians(10));
   }
 
   @Override
