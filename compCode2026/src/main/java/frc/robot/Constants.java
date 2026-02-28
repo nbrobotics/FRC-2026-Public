@@ -97,12 +97,12 @@ public final class Constants {
 
     public static final double shooterMaxVelo = 6150;
     public static final double shooterMaxAccel = 3000;
-    public static final double shooterAllowedErr = 500;
+    public static final double shooterAllowedErr = 50;
     public static final double ballExitVelo = 8.0;
 
     public static final double feederMaxVelo = 3000;
     public static final double feederMaxAccel = 500;
-    public static final double feederAllowedErr = 50;
+    public static final double feederAllowedErr = 400;
 
     public static final double shooterPower = 0.8;
     public static final double feederPower = 0.45;
@@ -110,7 +110,7 @@ public final class Constants {
     public static final double IDLE = 0.0;
     public static final double PASSING = 2000;
     public static final double SHORT_SHOT = 3000;
-    public static final double LONG_SHOT = 3600;
+    public static final double LONG_SHOT = 4200;
 
     // TODO: Add hood angles later if needed
     public enum ShooterState {

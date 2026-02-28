@@ -28,6 +28,7 @@ import frc.robot.Commands.drive.AimAtVisionTarget;
 import frc.robot.Commands.drive.PathfindToVision;
 import frc.robot.Commands.drive.PredictiveAimWhileMoving;
 import frc.robot.Commands.drive.TurnToVisionTarget;
+import frc.robot.Commands.shooter.ShootOnMove;
 import frc.robot.Commands.shooter.setShooterState;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
@@ -73,7 +74,7 @@ public class RobotContainer {
                                                 new VisionIOPhotonVision(
                                                                 "frontCamera",
                                                                 new Transform3d(
-                                                                                new Translation3d(0.0, 0.0, 0.0),
+                                                                                new Translation3d(-0.4, 0.0, 0.6),
                                                                                 new Rotation3d(0, Math.toRadians(0),
                                                                                                 Math.toRadians(0))),
                                                                 m_robotDrive::getVisionParameters));
@@ -180,13 +181,18 @@ public class RobotContainer {
                                                                                 .getTagPose(26)
                                                                                 .get()
                                                                                 .toPose2d()));
-                // new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
-                // .whileTrue(new AimAtVisionTarget(m_robotDrive, vision, () ->
-                // -m_driverController.getLeftY() / 2 ,
-                // () -> -m_driverController.getLeftX() / 2));
+//                 new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
+//                 .whileTrue(new AimAtVisionTarget(m_robotDrive, vision, () ->
+//                 -m_driverController.getLeftY() / 2 ,
+//                 () -> -m_driverController.getLeftX() / 2));
+
+//                new JoystickButton(m_driverController, XboxController.Button.kRightBumper.value)
+//     .whileTrue(new ShootOnMove(m_robotDrive, m_shooter, vision,
+//         () -> -m_driverController.getLeftY(),
+//         () -> -m_driverController.getLeftX()));
 
                 new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
-                                .whileTrue(new PredictiveAimWhileMoving(m_robotDrive,
+                                .whileTrue(new ShootOnMove(m_robotDrive, m_shooter, vision,
                                                 () -> -m_driverController.getLeftY() / 2,
                                                 () -> -m_driverController.getLeftX() / 2));
 

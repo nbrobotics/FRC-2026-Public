@@ -6,11 +6,13 @@
 
 package frc.robot.subsystems.vision;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 import frc.robot.LimelightHelpers.PoseObservation;
@@ -81,19 +83,39 @@ public class Vision extends SubsystemBase {
   }
 
   @Override
-  public void periodic() {
-    // Update inputs and check connection status for each camera
-    for (int i = 0; i < io.length; i++) {
-      io[i].updateInputs(inputs[i]);
-      disconnectedAlerts[i].set(!inputs[i].connected);
-      Logger.processInputs(VISION_PATH + i, inputs[i]);
-    }
-
-    // Process vision data and send to consumer
-    VisionData visionData = processAllCameras();
-    logSummary(visionData);
-    consumer.accept(sortMeasurements(visionData.measurements()));
+public void periodic() {
+  // Update inputs and check connection status for each camera
+  for (int i = 0; i < io.length; i++) {
+    io[i].updateInputs(inputs[i]);
+    disconnectedAlerts[i].set(!inputs[i].connected);
+    Logger.processInputs(VISION_PATH + i, inputs[i]);
   }
+
+  // Process vision data and send to consumer
+  VisionData visionData = processAllCameras();
+  logSummary(visionData);
+  consumer.accept(sortMeasurements(visionData.measurements()));
+
+  // SmartDashboard telemetry
+  getDistanceToTargetMeters().ifPresentOrElse(
+      dist -> SmartDashboard.putNumber("Vision/DistanceToTarget_m", dist),
+      () -> SmartDashboard.putNumber("Vision/DistanceToTarget_m", -1.0));
+
+  getDistanceToTargetMeters().ifPresent(dist -> {
+    double rpm = calculateShooterRPM(dist);
+    SmartDashboard.putNumber("Vision/TargetShooterRPM", rpm);
+});
+
+  getTargetYawErrorRadians().ifPresentOrElse(
+      yaw -> {
+        SmartDashboard.putNumber("Vision/YawError_rad", yaw);
+        SmartDashboard.putNumber("Vision/YawError_deg", Math.toDegrees(yaw));
+      },
+      () -> {
+        SmartDashboard.putNumber("Vision/YawError_rad", 0.0);
+        SmartDashboard.putNumber("Vision/YawError_deg", 0.0);
+      });
+}
 
   /**
    * Processes vision data from all cameras and combines the results.
@@ -235,6 +257,100 @@ public class Vision extends SubsystemBase {
 
     return OptionalDouble.empty();
   }
+
+  /**
+ * Computes the distance from the robot to the closest visible AprilTag.
+ *
+ * @return Distance in meters, or empty if no tag is visible
+ */
+public OptionalDouble getDistanceToTargetMeters() {
+  for (VisionIOInputs input : inputs) {
+    if (!input.connected)
+      continue;
+
+    var fiducials = input.rawFiducialsMT2.length > 0
+        ? input.rawFiducialsMT2
+        : input.rawFiducialsMT1;
+
+    if (fiducials.length == 0)
+      continue;
+
+    // Use the vision-estimated robot pose
+    Pose3d robotPose3d = input.poseEstimateMT2 != null && input.poseEstimateMT2.isValid()
+        ? input.poseEstimateMT2.pose()
+        : input.poseEstimateMT1.pose();
+
+    var robotPose2d = robotPose3d.toPose2d();
+
+    // Pick closest tag
+    var bestTag = fiducials[0];
+    double minDist = bestTag.distToCamera();
+    for (int i = 1; i < fiducials.length; i++) {
+      if (fiducials[i].distToCamera() < minDist) {
+        bestTag = fiducials[i];
+        minDist = fiducials[i].distToCamera();
+      }
+    }
+
+    // Get tag field pose
+    var tagPoseOpt = FieldConstants.AprilTagLayoutType.OFFICIAL
+        .getLayout()
+        .getTagPose(bestTag.id());
+
+    if (tagPoseOpt.isEmpty())
+      continue;
+
+    var tagPose2d = tagPoseOpt.get().toPose2d();
+
+    // Euclidean distance on the field plane
+    double dx = tagPose2d.getX() - robotPose2d.getX();
+    double dy = tagPose2d.getY() - robotPose2d.getY();
+    return OptionalDouble.of(Math.sqrt(dx * dx + dy * dy));
+  }
+
+  return OptionalDouble.empty();
+}
+
+/**
+ * Calculates the required flywheel RPM to reach a target at the given
+ * horizontal distance using projectile motion physics.
+ *
+ * @param distanceMeters Horizontal distance to the target in meters
+ * @return Required flywheel RPM, clamped to a safe operating range
+ */
+public static double calculateShooterRPM(double distanceMeters) {
+  // --- Physical constants ---
+  final double g             = 9.81;           // gravity (m/s²)
+  final double launchAngleDeg = 75.0;
+  final double launchAngleRad = Math.toRadians(launchAngleDeg);
+  final double wheelRadiusM  = 0.0508;         // 4-inch wheel → 2in radius → 0.0508m
+  final double heightDeltaM  = 1.3335;         // target height minus shooter exit height
+  final double efficiency    = 0.367;           // flywheel-to-projectile velocity transfer
+  final double maxDistanceM  = 5.0;            // robot won't shoot beyond this
+
+  // Clamp distance to valid range (avoid divide-by-zero or negative sqrt)
+  double d = MathUtil.clamp(distanceMeters, 0.1, maxDistanceM);
+
+  double tanTheta = Math.tan(launchAngleRad);
+  double cosTheta = Math.cos(launchAngleRad);
+
+  // Denominator of physics formula — must be positive for a valid trajectory
+  double denominator = 2.0 * cosTheta * cosTheta * (d * tanTheta - heightDeltaM);
+
+  if (denominator <= 0) {
+    // Distance too short for this angle/height combo — return a minimum safe RPM
+    return 1000.0;
+  }
+
+  // Required exit velocity (m/s)
+  double v = Math.sqrt((g * d * d) / denominator);
+
+  // Convert exit velocity → RPM, accounting for efficiency loss
+  double rpm = (v / efficiency) / (2.0 * Math.PI * wheelRadiusM) * 60.0;
+
+  // Clamp to safe mechanical limits of your flywheels
+  return MathUtil.clamp(rpm, 1000.0, 6000.0);
+}
 
   public Pose2d getBestTagPose2d() {
     for (VisionIOInputs input : inputs) {
