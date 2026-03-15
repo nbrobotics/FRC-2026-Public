@@ -162,14 +162,14 @@ public final class Constants {
     public static final double pivotD = 0.125;
     public static final double pivotFF = 0.0;
 
-    public static final double intakePower = -0.675;
+    public static final double intakePower = -0.65;
 
-    public static final double pivotMaxVelo = 1500; // degrees per second
-    public static final double pivotMaxAccel = 500; // degrees per second squared
+    public static final double pivotMaxVelo = 600; // degrees per second
+    public static final double pivotMaxAccel = 200; // degrees per second squared
     public static final double pivotAllowedErr = 0.05; // degrees
 
-    public static final double INTAKE_DOWN = 37.6;
-    public static final double INTAKE_UP = 0.5;
+    public static final double INTAKE_DOWN = 33.4;
+    public static final double INTAKE_UP = 1.2;
 
     public enum PivotState {
       INTAKE_DOWN(IntakeConstants.INTAKE_DOWN),
