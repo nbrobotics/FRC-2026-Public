@@ -72,9 +72,16 @@ public class RobotContainer {
                                 vision = new Vision(
                                                 m_robotDrive::addVisionData,
                                                 new VisionIOPhotonVision(
-                                                                "frontCamera",
+                                                                "rightCamera",
                                                                 new Transform3d(
-                                                                                new Translation3d(-0.4, 0.0, 0.6),
+                                                                                new Translation3d(-0.4, 0.0, 0.5),
+                                                                                new Rotation3d(0, Math.toRadians(0),
+                                                                                                Math.toRadians(0))),
+                                                                m_robotDrive::getVisionParameters),
+                                                new VisionIOPhotonVision(
+                                                                "leftCamera",
+                                                                new Transform3d(
+                                                                                new Translation3d(-0.4, 0.0, -0.5),
                                                                                 new Rotation3d(0, Math.toRadians(0),
                                                                                                 Math.toRadians(0))),
                                                                 m_robotDrive::getVisionParameters));
@@ -144,7 +151,7 @@ public class RobotContainer {
                                                                                 OIConstants.kDriveDeadband),
                                                                 -MathUtil.applyDeadband(m_driverController.getRightX(),
                                                                                 OIConstants.kDriveDeadband),
-                                                                false),
+                                                                true),
                                                 m_robotDrive));
 
                 SmartDashboard.putData("Auto Chooser", autoChooser);
