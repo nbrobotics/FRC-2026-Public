@@ -383,6 +383,32 @@ public static double calculateShooterRPM(double distanceMeters) {
     return null; // no valid tag
   }
 
+  /**
+ * Returns the field-relative Pose2d of a specific AprilTag by ID,
+ * or null if that tag is not currently visible.
+ */
+public Pose2d getTagPose2d(int tagId) {
+    for (VisionIOInputs input : inputs) {
+        if (!input.connected) continue;
+
+        var fiducials = input.rawFiducialsMT2.length > 0
+            ? input.rawFiducialsMT2
+            : input.rawFiducialsMT1;
+
+        for (var tag : fiducials) {
+            if (tag.id() == tagId) {
+                var tagPoseOpt = FieldConstants.AprilTagLayoutType.OFFICIAL
+                    .getLayout()
+                    .getTagPose(tagId);
+                if (tagPoseOpt.isPresent()) {
+                    return tagPoseOpt.get().toPose2d();
+                }
+            }
+        }
+    }
+    return null; // tag not visible
+}
+
   private VisionData simObservation(int cameraIndex, PoseObservation observation) {
     Pose3d robotPose = observation.poseEstimate().pose();
     robotPoses.add(robotPose);

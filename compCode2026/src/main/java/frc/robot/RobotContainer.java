@@ -25,8 +25,8 @@ import frc.robot.subsystems.vision.VisionIOPhotonVision;
 import frc.robot.util.FieldConstants;
 import frc.robot.Commands.setIntakePivot;
 import frc.robot.Commands.drive.AimAtVisionTarget;
+import frc.robot.Commands.drive.AlignToTagCommand;
 import frc.robot.Commands.drive.PathfindToVision;
-import frc.robot.Commands.drive.PredictiveAimWhileMoving;
 import frc.robot.Commands.drive.TurnToVisionTarget;
 import frc.robot.Commands.shooter.ShootOnMove;
 import frc.robot.Commands.shooter.setShooterState;
@@ -172,29 +172,23 @@ public class RobotContainer {
                                                 () -> m_robotDrive.zeroHeading(),
                                                 m_robotDrive));
 
-                new JoystickButton(m_driverController, XboxController.Button.kX.value) // Left bumper on Xbox = 5
-                                .whileTrue(
-                                                PathfindToVision.create(
-                                                                m_robotDrive,
-                                                                FieldConstants.AprilTagLayoutType.OFFICIAL
-                                                                                .getLayout()
-                                                                                .getTagPose(26)
-                                                                                .get()
-                                                                                .toPose2d()));
+                // new JoystickButton(m_driverController, XboxController.Button.kX.value) // Left bumper on Xbox = 5
+                //                 .whileTrue(
+                //                                 PathfindToVision.create(
+                //                                                 m_robotDrive,
+                //                                                 FieldConstants.AprilTagLayoutType.OFFICIAL
+                //                                                                 .getLayout()
+                //                                                                 .getTagPose(26)
+                //                                                                 .get()
+                //                                                                 .toPose2d()));
 //                 new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
 //                 .whileTrue(new AimAtVisionTarget(m_robotDrive, vision, () ->
 //                 -m_driverController.getLeftY() / 2 ,
 //                 () -> -m_driverController.getLeftX() / 2));
 
-//                new JoystickButton(m_driverController, XboxController.Button.kRightBumper.value)
-//     .whileTrue(new ShootOnMove(m_robotDrive, m_shooter, vision,
-//         () -> -m_driverController.getLeftY(),
-//         () -> -m_driverController.getLeftX()));
-
                 new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
-                                .whileTrue(new ShootOnMove(m_robotDrive, m_shooter, vision,
-                                                () -> -m_driverController.getLeftY() / 2,
-                                                () -> -m_driverController.getLeftX() / 2));
+                                .whileTrue(new AlignToTagCommand(m_robotDrive, vision, 26));
+
 
                 new JoystickButton(m_driverController, Button.kR1.value)
                                 .onTrue(new setIntakePivot(m_intake, PivotState.INTAKE_DOWN));
