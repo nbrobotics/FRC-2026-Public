@@ -15,10 +15,10 @@ import frc.robot.subsystems.vision.Vision;
 public class AlignToTagCommand extends Command {
 
     // --- Configuration ---
-    private static final double STANDOFF_METERS = 2.5; // Distance to stop in front of tag
+    private static final double STANDOFF_METERS = 1.5; // Distance to stop in front of tag
     private final int targetTagID;
     private static final PathConstraints CONSTRAINTS = new PathConstraints(
-        3.0, 2.5,
+        1.0, 2.5,
         Math.toRadians(540), Math.toRadians(720)
     );
 
@@ -50,7 +50,7 @@ public class AlignToTagCommand extends Command {
         // Offset backward from the tag by standoff distance, facing toward it
         Pose2d goalPose = tagPose.transformBy(
             new Transform2d(
-                new Translation2d(-STANDOFF_METERS, 0.0),
+                new Translation2d(STANDOFF_METERS, 0.0),
                 new Rotation2d(Math.PI)
             )
         );

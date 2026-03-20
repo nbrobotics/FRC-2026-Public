@@ -65,15 +65,15 @@ public class DriveSubsystem extends SubsystemBase {
       DriveConstants.kBackRightChassisAngularOffset);
 
   // The gyro sensor
-  // private final AHRS m_gyro = new AHRS(NavXComType.kMXP_SPI);
-  private final ADIS16470_IMU m_gyro = new ADIS16470_IMU();
+  private final AHRS m_gyro = new AHRS(NavXComType.kMXP_SPI);
+  // private final ADIS16470_IMU m_gyro = new ADIS16470_IMU();
   // Create field instance
   private Field2d field = new Field2d();
 
   private final PIDController visionRotationPID = new PIDController(7, 0.0, 0.00);
 
   private SwerveDrivePoseEstimator poseEstimator = new SwerveDrivePoseEstimator(DriveConstants.kDriveKinematics,
-       Rotation2d.fromDegrees(m_gyro.getAngle(IMUAxis.kZ)),
+       Rotation2d.fromDegrees(-m_gyro.getAngle()),
       new SwerveModulePosition[] { m_frontLeft.getPosition(), m_frontRight.getPosition(), m_rearLeft.getPosition(),
           m_rearRight.getPosition() },
       new Pose2d());
@@ -86,7 +86,7 @@ public class DriveSubsystem extends SubsystemBase {
   // Odometry class for tracking robot pose
   SwerveDriveOdometry m_odometry = new SwerveDriveOdometry(
       DriveConstants.kDriveKinematics,
-       Rotation2d.fromDegrees(m_gyro.getAngle(IMUAxis.kZ)),
+       Rotation2d.fromDegrees(-m_gyro.getAngle()),
       new SwerveModulePosition[] {
           m_frontLeft.getPosition(),
           m_frontRight.getPosition(),
@@ -96,10 +96,6 @@ public class DriveSubsystem extends SubsystemBase {
 
   /** Creates a new DriveSubsystem. */
   public DriveSubsystem() {
-
-    m_gyro.configCalTime(ADIS16470_IMU.CalibrationTime._4s);
-    m_gyro.calibrate();
-    m_gyro.reset();
 
     try {
       RobotConfig config = RobotConfig.fromGUISettings();
@@ -112,8 +108,8 @@ public class DriveSubsystem extends SubsystemBase {
           this::driveRobotRelative, // Method that will drive the robot given ROBOT RELATIVE ChassisSpeeds
           new PPHolonomicDriveController( // HolonomicPathFollowerConfig, this should likely live in your Constants
                                           // class
-              new PIDConstants(1.9, 0.0, 0.065), // Translation PID constants
-              new PIDConstants(0.128, 0.0, 0.05) // Rotation PID constants
+              new PIDConstants(0.69, 0.00, 0.1), // Translation PID constants
+              new PIDConstants(0.6, 0.0, 0.05) // Rotation PID constants
           ),
           config,
           () -> {
@@ -149,7 +145,7 @@ public class DriveSubsystem extends SubsystemBase {
   public void periodic() {
     // Update the odometry in the periodic block
     m_odometry.update(
-         Rotation2d.fromDegrees(m_gyro.getAngle(IMUAxis.kZ)),
+         Rotation2d.fromDegrees(-m_gyro.getAngle()),
         new SwerveModulePosition[] {
             m_frontLeft.getPosition(),
             m_frontRight.getPosition(),
@@ -157,7 +153,7 @@ public class DriveSubsystem extends SubsystemBase {
             m_rearRight.getPosition()
         });
 
-    // poseEstimator.update(Rotation2d.fromDegrees(m_gyro.getAngle(IMUAxis.kZ)), new SwerveModulePosition[] {
+    // poseEstimator.update(Rotation2d.fromDegrees(-m_gyro.getAngle()), new SwerveModulePosition[] {
     //     m_frontLeft.getPosition(),
     //     m_frontRight.getPosition(),
     //     m_rearLeft.getPosition(),
@@ -165,8 +161,9 @@ public class DriveSubsystem extends SubsystemBase {
     // });
 
     SmartDashboard.putNumber("Gyro X", getHeading());
+    SmartDashboard.putNumber("Gyro Rate", getTurnRate());
     // SmartDashboard.putNumber("Gyro Y", m_gyro.getAngle(IMUAxis.kY));
-    // SmartDashboard.putNumber("Gyro Z", m_gyro.getAngle(IMUAxis.kZ));
+    // SmartDashboard.putNumber("Gyro Z", -m_gyro.getAngle());
   }
 
   /**
@@ -189,7 +186,7 @@ public Pose2d getRobotPose() {
    */
   public void resetOdometry(Pose2d pose) {
     m_odometry.resetPosition(
-        Rotation2d.fromDegrees(m_gyro.getAngle(IMUAxis.kZ)),
+        Rotation2d.fromDegrees(-m_gyro.getAngle()),
         new SwerveModulePosition[] {
             m_frontLeft.getPosition(),
             m_frontRight.getPosition(),
@@ -229,7 +226,7 @@ public Pose2d getRobotPose() {
     var swerveModuleStates = DriveConstants.kDriveKinematics.toSwerveModuleStates(
         fieldRelative
             ? ChassisSpeeds.fromFieldRelativeSpeeds(xSpeedDelivered, ySpeedDelivered, rotDelivered,
-                Rotation2d.fromDegrees(-m_gyro.getAngle(IMUAxis.kZ)))
+                Rotation2d.fromDegrees(-m_gyro.getAngle()))
             : new ChassisSpeeds(xSpeedDelivered, ySpeedDelivered, rotDelivered));
     SwerveDriveKinematics.desaturateWheelSpeeds(
         swerveModuleStates, DriveConstants.kMaxSpeedMetersPerSecond);
@@ -311,7 +308,7 @@ public Pose2d getRobotPose() {
    * @return the robot's heading in degrees, from -180 to 180
    */
   public double getHeading() {
-    return Rotation2d.fromDegrees(m_gyro.getAngle(IMUAxis.kZ)).getDegrees();
+    return Rotation2d.fromDegrees(-m_gyro.getAngle()).getDegrees();
   }
 
   /**
@@ -320,7 +317,7 @@ public Pose2d getRobotPose() {
    * @return The turn rate of the robot, in degrees per second
    */
   public double getTurnRate() {
-    return m_gyro.getRate(IMUAxis.kZ) * (DriveConstants.kGyroReversed ? -1.0 : 1.0);
+    return m_gyro.getRate() * (DriveConstants.kGyroReversed ? -1.0 : 1.0);
   }
 
   /** Returns the latest estimated pose from the pose estimator. */
