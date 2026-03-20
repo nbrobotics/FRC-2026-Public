@@ -44,11 +44,11 @@ public class IntakeSubsystem extends SubsystemBase {
     }
 
     public void runIntake() {
-        intakeMotor.set(IntakeConstants.intakePower);
+        intakeMotor.set(-IntakeConstants.intakePower);
     }
 
     public void reverseIntake() {
-         intakeMotor.set(-IntakeConstants.intakePower);
+         intakeMotor.set(IntakeConstants.intakePower);
     }
 
     public void stopIntake() {

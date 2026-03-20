@@ -16,7 +16,7 @@ public class PathfindToVision {
         // Offset so we don’t ram the tag
         Pose2d targetPose = tagPose.plus(
                 new Transform2d(
-                        new Translation2d(-1.0, 0.0), // 1m in front
+                        new Translation2d(1.5, 0.0), // 1m in front
                         tagPose.getRotation()));
 
         return AutoBuilder.pathfindToPose(

@@ -25,9 +25,10 @@ import frc.robot.subsystems.vision.VisionIOPhotonVision;
 import frc.robot.util.FieldConstants;
 import frc.robot.Commands.setIntakePivot;
 import frc.robot.Commands.drive.AimAtVisionTarget;
+import frc.robot.Commands.drive.AlignToTagCommand;
 import frc.robot.Commands.drive.PathfindToVision;
-import frc.robot.Commands.drive.PredictiveAimWhileMoving;
 import frc.robot.Commands.drive.TurnToVisionTarget;
+import frc.robot.Commands.shooter.ShootOnMove;
 import frc.robot.Commands.shooter.setShooterState;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
@@ -70,10 +71,17 @@ public class RobotContainer {
                                 // Real robot, instantiate hardware IO implementations
                                 vision = new Vision(
                                                 m_robotDrive::addVisionData,
+                                                // new VisionIOPhotonVision(
+                                                //                 "rightCamera",
+                                                //                 new Transform3d(
+                                                //                                 new Translation3d(-0.4, 0.0, 0.5),
+                                                //                                 new Rotation3d(0, Math.toRadians(0),
+                                                //                                                 Math.toRadians(0))),
+                                                //                 m_robotDrive::getVisionParameters),
                                                 new VisionIOPhotonVision(
-                                                                "frontCamera",
+                                                                "leftCamera",
                                                                 new Transform3d(
-                                                                                new Translation3d(0.0, 0.0, 0.0),
+                                                                                new Translation3d(-0.0, 0.0, -0.0),
                                                                                 new Rotation3d(0, Math.toRadians(0),
                                                                                                 Math.toRadians(0))),
                                                                 m_robotDrive::getVisionParameters));
@@ -99,7 +107,9 @@ public class RobotContainer {
                 }
 
                 NamedCommands.registerCommand("fireBall", new setShooterState(m_shooter, ShooterState.LONG_SHOT));
-                NamedCommands.registerCommand("stopBall", new setShooterState(m_shooter, ShooterState.IDLE));
+                NamedCommands.registerCommand("stopBall", new RunCommand(() -> m_shooter.stopShooter(), m_shooter));
+                // NamedCommands.registerCommand("stopBall", new setShooterState(m_shooter, ShooterState.IDLE));
+                NamedCommands.registerCommand("stopFeeders", new RunCommand(() -> m_shooter.stopFeeders(), m_shooter));
                 NamedCommands.registerCommand("alignToTarget", new TurnToVisionTarget(m_robotDrive, vision));
                 NamedCommands.registerCommand("intakeDown", new setIntakePivot(m_intake, PivotState.INTAKE_DOWN));
                 NamedCommands.registerCommand("runIntake", new RunCommand(() -> m_intake.runIntake(), m_intake));
@@ -171,24 +181,34 @@ public class RobotContainer {
                                                 () -> m_robotDrive.zeroHeading(),
                                                 m_robotDrive));
 
-                new JoystickButton(m_driverController, XboxController.Button.kX.value) // Left bumper on Xbox = 5
-                                .whileTrue(
-                                                PathfindToVision.create(
+                // new JoystickButton(m_driverController, XboxController.Button.kX.value) // Left bumper on Xbox = 5
+                //                 .whileTrue(
+                //                                 PathfindToVision.create(
+                //                                                 m_robotDrive,
+                //                                                 FieldConstants.AprilTagLayoutType.OFFICIAL
+                //                                                                 .getLayout()
+                //                                                                 .getTagPose(26)
+                //                                                                 .get()
+                //                                                                 .toPose2d()));
+                // new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
+                // .whileTrue(new AimAtVisionTarget(m_robotDrive, vision, () ->
+                // -m_driverController.getLeftY() / 2 ,
+                // () -> -m_driverController.getLeftX() / 2));
+
+                // new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
+                //                 .whileTrue(new AlignToTagCommand(m_robotDrive, vision, 26));
+                new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
+                                .whileTrue(PathfindToVision.create(
                                                                 m_robotDrive,
                                                                 FieldConstants.AprilTagLayoutType.OFFICIAL
                                                                                 .getLayout()
                                                                                 .getTagPose(26)
                                                                                 .get()
                                                                                 .toPose2d()));
-                // new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
-                // .whileTrue(new AimAtVisionTarget(m_robotDrive, vision, () ->
-                // -m_driverController.getLeftY() / 2 ,
-                // () -> -m_driverController.getLeftX() / 2));
 
-                new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
-                                .whileTrue(new PredictiveAimWhileMoving(m_robotDrive,
-                                                () -> -m_driverController.getLeftY() / 2,
-                                                () -> -m_driverController.getLeftX() / 2));
+
+                
+
 
                 new JoystickButton(m_driverController, Button.kR1.value)
                                 .onTrue(new setIntakePivot(m_intake, PivotState.INTAKE_DOWN));

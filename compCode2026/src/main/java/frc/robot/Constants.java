@@ -64,7 +64,7 @@ public final class Constants {
     public static final int kFrontRightTurningCanId = 1;
     public static final int kRearRightTurningCanId = 3;
 
-    public static final boolean kGyroReversed = false;
+    public static final boolean kGyroReversed = true;
 
     public static class PathPlannerConstants {
       public static final PathConstraints pathConstraints = new PathConstraints(1, 1, Units.degreesToRadians(180),
@@ -97,20 +97,20 @@ public final class Constants {
 
     public static final double shooterMaxVelo = 6150;
     public static final double shooterMaxAccel = 3000;
-    public static final double shooterAllowedErr = 500;
+    public static final double shooterAllowedErr = 50;
     public static final double ballExitVelo = 8.0;
 
     public static final double feederMaxVelo = 3000;
     public static final double feederMaxAccel = 500;
-    public static final double feederAllowedErr = 50;
+    public static final double feederAllowedErr = 400;
 
     public static final double shooterPower = 0.8;
-    public static final double feederPower = 0.45;
+    public static final double feederPower = 0.50;
 
     public static final double IDLE = 0.0;
     public static final double PASSING = 2000;
     public static final double SHORT_SHOT = 3000;
-    public static final double LONG_SHOT = 3600;
+    public static final double LONG_SHOT = 4000;
 
     // TODO: Add hood angles later if needed
     public enum ShooterState {
@@ -162,14 +162,14 @@ public final class Constants {
     public static final double pivotD = 0.125;
     public static final double pivotFF = 0.0;
 
-    public static final double intakePower = -0.675;
+    public static final double intakePower = -0.65;
 
-    public static final double pivotMaxVelo = 1500; // degrees per second
-    public static final double pivotMaxAccel = 500; // degrees per second squared
+    public static final double pivotMaxVelo = 600; // degrees per second
+    public static final double pivotMaxAccel = 200; // degrees per second squared
     public static final double pivotAllowedErr = 0.05; // degrees
 
-    public static final double INTAKE_DOWN = 37.6;
-    public static final double INTAKE_UP = 0.5;
+    public static final double INTAKE_DOWN = 33.4;
+    public static final double INTAKE_UP = 1.2;
 
     public enum PivotState {
       INTAKE_DOWN(IntakeConstants.INTAKE_DOWN),
