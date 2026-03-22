@@ -107,8 +107,8 @@ public class RobotContainer {
                 }
 
                 NamedCommands.registerCommand("fireBall", new setShooterState(m_shooter, ShooterState.LONG_SHOT));
-                NamedCommands.registerCommand("stopBall", new RunCommand(() -> m_shooter.stopShooter(), m_shooter));
-                // NamedCommands.registerCommand("stopBall", new setShooterState(m_shooter, ShooterState.IDLE));
+                // NamedCommands.registerCommand("stopBall", new RunCommand(() -> m_shooter.stopShooter(), m_shooter));
+                NamedCommands.registerCommand("stopBall", new setShooterState(m_shooter, ShooterState.IDLE));
                 NamedCommands.registerCommand("stopFeeders", new RunCommand(() -> m_shooter.stopFeeders(), m_shooter));
                 NamedCommands.registerCommand("alignToTarget", new TurnToVisionTarget(m_robotDrive, vision));
                 NamedCommands.registerCommand("intakeDown", new setIntakePivot(m_intake, PivotState.INTAKE_DOWN));
@@ -156,6 +156,21 @@ public class RobotContainer {
                                                                 false),
                                                 m_robotDrive));
 
+                // m_robotDrive.setDefaultCommand(
+                //                 // The left stick controls translation of the robot.
+                //                 // Turning is controlled by the X axis of the right stick.
+                //                 new RunCommand(
+                //                                 () -> m_robotDrive.driveRateLimited(
+                //                                                 -MathUtil.applyDeadband(m_driverController.getLeftY(),
+                //                                                                 OIConstants.kDriveDeadband),
+                //                                                 -MathUtil.applyDeadband(m_driverController.getLeftX(),
+                //                                                                 OIConstants.kDriveDeadband),
+                //                                                 -MathUtil.applyDeadband(m_driverController.getRightX(),
+                //                                                                 OIConstants.kDriveDeadband),
+                //                                                 false,
+                //                                                 true),
+                //                                 m_robotDrive));
+
                 SmartDashboard.putData("Auto Chooser", autoChooser);
         }
 
@@ -197,14 +212,14 @@ public class RobotContainer {
 
                 // new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
                 //                 .whileTrue(new AlignToTagCommand(m_robotDrive, vision, 26));
-                new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
-                                .whileTrue(PathfindToVision.create(
-                                                                m_robotDrive,
-                                                                FieldConstants.AprilTagLayoutType.OFFICIAL
-                                                                                .getLayout()
-                                                                                .getTagPose(26)
-                                                                                .get()
-                                                                                .toPose2d()));
+                // new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
+                //                 .whileTrue(PathfindToVision.create(
+                //                                                 m_robotDrive,
+                //                                                 FieldConstants.AprilTagLayoutType.OFFICIAL
+                //                                                                 .getLayout()
+                //                                                                 .getTagPose(26)
+                //                                                                 .get()
+                //                                                                 .toPose2d()));
 
 
                 
@@ -216,7 +231,8 @@ public class RobotContainer {
                 new JoystickButton(m_driverController, Button.kL1.value)
                                 .onTrue(new setIntakePivot(m_intake, PivotState.INTAKE_UP));
 
-                new JoystickButton(m_driverController, XboxController.Button.kB.value)
+
+                new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
                                 .whileTrue(new RunCommand(
                                                 () -> m_intake.reverseIntake(),
                                                 m_intake));
@@ -239,6 +255,46 @@ public class RobotContainer {
                 // Set shooter states when right trigger is held
                 new Trigger(() -> m_operatorController.getRightTriggerAxis() > 0.5)
                                 .whileTrue(new setShooterState(m_shooter, ShooterState.LONG_SHOT));
+                
+                new Trigger(() -> m_operatorController.getRightTriggerAxis() == 0.0)
+                                .whileTrue(new RunCommand(
+                                                () -> m_shooter.stopFeeders(),
+                                                m_shooter));
+
+                new JoystickButton(m_operatorController, Button.kR1.value)
+                                .whileTrue(new RunCommand(
+                                                () -> m_shooter.runFeeders(),
+                                                m_shooter));
+
+                new JoystickButton(m_operatorController, Button.kR1.value)
+                                .onFalse(new RunCommand(
+                                                () -> m_shooter.stopFeeders(),
+                                                m_shooter));
+
+                new Trigger(() -> m_operatorController.getLeftTriggerAxis() > 0.5)
+                                .whileTrue(new RunCommand(
+                                        () -> m_shooter.reverseShooter(),
+                                        m_shooter));
+
+                new Trigger(() -> m_operatorController.getLeftTriggerAxis() == 0.0)
+                                .whileTrue(new RunCommand(
+                                                () -> m_shooter.stopShooter(),
+                                                m_shooter));
+                
+                  new JoystickButton(m_operatorController, Button.kL1.value)
+                                .whileTrue(new RunCommand(
+                                                () -> m_shooter.reverseFeeders(),
+                                                m_shooter));
+
+                new JoystickButton(m_operatorController, Button.kR1.value)
+                                .onFalse(new RunCommand(
+                                                () -> m_shooter.stopFeeders(),
+                                                m_shooter));
+
+                        
+
+                
+                
 
                 // if (m_shooter.shooterAtSpeed()== true) {
                 // new JoystickButton(m_operatorController, Button.kR1.value)
@@ -252,21 +308,10 @@ public class RobotContainer {
                 // .whileTrue(new setShooterState(m_shooter, ShooterState.IDLE));
 
                 // Stop feeders when right trigger is released
-                new Trigger(() -> m_operatorController.getRightTriggerAxis() == 0.0)
-                                .whileTrue(new RunCommand(
-                                                () -> m_shooter.stopFeeders(),
-                                                m_shooter));
+               
 
                 // Reverse feeders when R1 is held
-                new JoystickButton(m_operatorController, Button.kR1.value)
-                                .whileTrue(new RunCommand(
-                                                () -> m_shooter.reverseFeeders(),
-                                                m_shooter));
-
-                new JoystickButton(m_operatorController, Button.kR1.value)
-                                .onFalse(new RunCommand(
-                                                () -> m_shooter.stopFeeders(),
-                                                m_shooter));
+               
 
         }
 

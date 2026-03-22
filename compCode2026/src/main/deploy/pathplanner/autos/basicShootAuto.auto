@@ -11,7 +11,7 @@
               {
                 "type": "path",
                 "data": {
-                  "pathName": "shootFromStart"
+                  "pathName": "shootFromTrench2"
                 }
               },
               {
@@ -24,15 +24,15 @@
           }
         },
         {
+          "type": "named",
+          "data": {
+            "name": "fireBall"
+          }
+        },
+        {
           "type": "sequential",
           "data": {
             "commands": [
-              {
-                "type": "named",
-                "data": {
-                  "name": "fireBall"
-                }
-              },
               {
                 "type": "wait",
                 "data": {
@@ -49,6 +49,12 @@
                 "type": "named",
                 "data": {
                   "name": "stopBall"
+                }
+              },
+              {
+                "type": "wait",
+                "data": {
+                  "waitTime": 0.5
                 }
               }
             ]
