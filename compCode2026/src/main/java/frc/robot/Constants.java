@@ -108,7 +108,7 @@ public final class Constants {
     public static final double feederMaxAccel = 500;
     public static final double feederAllowedErr = 400;
 
-    public static final double shooterPower = 0.8;
+    public static final double shooterPower = 0.75;
     public static final double feederPower = 0.625;
 
     public static final double IDLE = 0.0;
@@ -166,18 +166,21 @@ public final class Constants {
     public static final double pivotD = 0.05;
     public static final double pivotFF = 0.25;
 
-    public static final double intakePower = -0.6125;
+    public static final double intakePower = -0.75;
 
     public static final double pivotMaxVelo = 1000; // degrees per second
     public static final double pivotMaxAccel = 400; // degrees per second squared
     public static final double pivotAllowedErr = 0.02; // degrees
 
-    public static final double INTAKE_DOWN = 37.8;
+    public static final double INTAKE_DOWN = 23.9;
     public static final double INTAKE_UP = 1.2;
+    public static final double OSCILLATE1 = 20.0;
+    
 
     public enum PivotState {
       INTAKE_DOWN(IntakeConstants.INTAKE_DOWN),
-      INTAKE_UP(IntakeConstants.INTAKE_UP);
+      INTAKE_UP(IntakeConstants.INTAKE_UP),
+      OSCILLATE1(IntakeConstants.OSCILLATE1);
 
       public final double setpoint;
 

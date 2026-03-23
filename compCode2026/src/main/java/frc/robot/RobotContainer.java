@@ -23,6 +23,7 @@ import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionIO;
 import frc.robot.subsystems.vision.VisionIOPhotonVision;
 import frc.robot.util.FieldConstants;
+import frc.robot.Commands.oscillateIntake;
 import frc.robot.Commands.setIntakePivot;
 import frc.robot.Commands.drive.AimAtVisionTarget;
 import frc.robot.Commands.drive.AlignToTagCommand;
@@ -107,9 +108,11 @@ public class RobotContainer {
                 }
 
                 NamedCommands.registerCommand("fireBall", new setShooterState(m_shooter, ShooterState.LONG_SHOT));
-                // NamedCommands.registerCommand("stopBall", new RunCommand(() -> m_shooter.stopShooter(), m_shooter));
-                NamedCommands.registerCommand("stopBall", new setShooterState(m_shooter, ShooterState.IDLE));
+                NamedCommands.registerCommand("stopBall", new RunCommand(() -> m_shooter.stopShooter(), m_shooter));
+                // NamedCommands.registerCommand("stopBall", new setShooterState(m_shooter, ShooterState.IDLE));
+
                 NamedCommands.registerCommand("stopFeeders", new RunCommand(() -> m_shooter.stopFeeders(), m_shooter));
+                NamedCommands.registerCommand("runFeeders", new RunCommand(() -> m_shooter.runFeeders(), m_shooter));
                 NamedCommands.registerCommand("alignToTarget", new TurnToVisionTarget(m_robotDrive, vision));
                 NamedCommands.registerCommand("intakeDown", new setIntakePivot(m_intake, PivotState.INTAKE_DOWN));
                 NamedCommands.registerCommand("runIntake", new RunCommand(() -> m_intake.runIntake(), m_intake));
@@ -230,6 +233,8 @@ public class RobotContainer {
 
                 new JoystickButton(m_driverController, Button.kL1.value)
                                 .onTrue(new setIntakePivot(m_intake, PivotState.INTAKE_UP));
+                
+                
 
 
                 new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
@@ -251,6 +256,9 @@ public class RobotContainer {
                                 .whileTrue(new RunCommand(
                                                 () -> m_intake.stopIntake(),
                                                 m_intake));
+
+                // new Trigger(() -> m_driverController.getRightTriggerAxis() > 0.5)
+                //                 .whileTrue(new oscillateIntake(m_intake, PivotState.OSCILLATE1, PivotState.INTAKE_DOWN, 0.5));
 
                 // Set shooter states when right trigger is held
                 new Trigger(() -> m_operatorController.getRightTriggerAxis() > 0.5)

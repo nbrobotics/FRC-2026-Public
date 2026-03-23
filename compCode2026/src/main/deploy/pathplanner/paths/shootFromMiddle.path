@@ -8,20 +8,20 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 4.1432387093183625,
-        "y": 3.9704250234837097
+        "x": 4.149900031703281,
+        "y": 3.9684005500965194
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 2.5511126961483592,
+        "x": 2.175891583452211,
         "y": 3.9638373751783167
       },
       "prevControl": {
-        "x": 2.2424597620962463,
-        "y": 3.9542678865591916
+        "x": 1.7591484393163475,
+        "y": 3.9620161922711965
       },
       "nextControl": null,
       "isLocked": false,
@@ -31,9 +31,22 @@
   "rotationTargets": [],
   "constraintZones": [],
   "pointTowardsZones": [],
-  "eventMarkers": [],
+  "eventMarkers": [
+    {
+      "name": "intakeDown",
+      "waypointRelativePos": 0,
+      "endWaypointRelativePos": 1.0,
+      "command": null
+    },
+    {
+      "name": "fireBall",
+      "waypointRelativePos": 0.9335394126738833,
+      "endWaypointRelativePos": 1.0,
+      "command": null
+    }
+  ],
   "globalConstraints": {
-    "maxVelocity": 1.0,
+    "maxVelocity": 0.235,
     "maxAcceleration": 3.0,
     "maxAngularVelocity": 360.0,
     "maxAngularAcceleration": 720.0,
