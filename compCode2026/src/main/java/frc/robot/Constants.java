@@ -33,8 +33,12 @@ public final class Constants {
   public static final class DriveConstants {
     // Driving Parameters - Note that these are not the maximum capable speeds of
     // the robot, rather the allowed maximum speeds
-    public static final double kMaxSpeedMetersPerSecond = 0.25;
-    public static final double kMaxAngularSpeed = 0.125 * Math.PI; // radians per second
+    public static final double kMaxSpeedMetersPerSecond = 1;
+    public static final double kMaxAngularSpeed = 0.35 * Math.PI; // radians per second
+
+     public static final double kDirectionSlewRate = 1.0; // radians per second
+    public static final double kMagnitudeSlewRate = 1.0; // percent per second (1 = 100%)
+    public static final double kRotationalSlewRate = 1.5; // percent per second (1 = 100%)
 
     // Chassis configuration
     public static final double kTrackWidth = Units.inchesToMeters(26.5);
@@ -104,13 +108,13 @@ public final class Constants {
     public static final double feederMaxAccel = 500;
     public static final double feederAllowedErr = 400;
 
-    public static final double shooterPower = 0.8;
-    public static final double feederPower = 0.50;
+    public static final double shooterPower = 0.75;
+    public static final double feederPower = 0.625;
 
     public static final double IDLE = 0.0;
     public static final double PASSING = 2000;
     public static final double SHORT_SHOT = 3000;
-    public static final double LONG_SHOT = 4000;
+    public static final double LONG_SHOT = 3750;
 
     // TODO: Add hood angles later if needed
     public enum ShooterState {
@@ -157,23 +161,26 @@ public final class Constants {
     public static final int kIntakeCanID = 15;
     public static final int kPivotCanID = 16;
 
-    public static final double pivotP = 2;
+    public static final double pivotP = 3;
     public static final double pivotI = 0.0;
-    public static final double pivotD = 0.125;
-    public static final double pivotFF = 0.0;
+    public static final double pivotD = 0.05;
+    public static final double pivotFF = 0.25;
 
-    public static final double intakePower = -0.65;
+    public static final double intakePower = -0.75;
 
-    public static final double pivotMaxVelo = 600; // degrees per second
-    public static final double pivotMaxAccel = 200; // degrees per second squared
-    public static final double pivotAllowedErr = 0.05; // degrees
+    public static final double pivotMaxVelo = 1000; // degrees per second
+    public static final double pivotMaxAccel = 400; // degrees per second squared
+    public static final double pivotAllowedErr = 0.02; // degrees
 
-    public static final double INTAKE_DOWN = 33.4;
+    public static final double INTAKE_DOWN = 23.9;
     public static final double INTAKE_UP = 1.2;
+    public static final double OSCILLATE1 = 20.0;
+    
 
     public enum PivotState {
       INTAKE_DOWN(IntakeConstants.INTAKE_DOWN),
-      INTAKE_UP(IntakeConstants.INTAKE_UP);
+      INTAKE_UP(IntakeConstants.INTAKE_UP),
+      OSCILLATE1(IntakeConstants.OSCILLATE1);
 
       public final double setpoint;
 

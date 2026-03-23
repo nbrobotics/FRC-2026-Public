@@ -59,6 +59,8 @@ public class IntakeSubsystem extends SubsystemBase {
         pivotEncoder.setPosition(0);
     }
 
+    
+
     public void setPivotState(PivotState state) {
         currentState = state;
         double setpoint = state.setpoint;

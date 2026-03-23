@@ -16,12 +16,12 @@
     },
     {
       "anchor": {
-        "x": 3.0039657631954344,
-        "y": 4.015592011412268
+        "x": 2.978088445078458,
+        "y": 4.623708987161199
       },
       "prevControl": {
-        "x": 2.878010687006655,
-        "y": 3.6482114865908075
+        "x": 2.8521333688896786,
+        "y": 4.256328462339738
       },
       "nextControl": null,
       "isLocked": false,
@@ -31,7 +31,14 @@
   "rotationTargets": [],
   "constraintZones": [],
   "pointTowardsZones": [],
-  "eventMarkers": [],
+  "eventMarkers": [
+    {
+      "name": "fireBall",
+      "waypointRelativePos": 1.0,
+      "endWaypointRelativePos": null,
+      "command": null
+    }
+  ],
   "globalConstraints": {
     "maxVelocity": 1.0,
     "maxAcceleration": 1.0,
@@ -50,5 +57,5 @@
     "velocity": 0,
     "rotation": 0.0
   },
-  "useDefaultConstraints": true
+  "useDefaultConstraints": false
 }
