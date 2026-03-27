@@ -36,6 +36,8 @@ public final class Constants {
     public static final double kMaxSpeedMetersPerSecond = 1;
     public static final double kMaxAngularSpeed = 0.35 * Math.PI; // radians per second
 
+    public static final double STANDOFF_METERS = 1.65; // Desired distance from AprilTag when pathfinding to vision
+
      public static final double kDirectionSlewRate = 1.0; // radians per second
     public static final double kMagnitudeSlewRate = 1.0; // percent per second (1 = 100%)
     public static final double kRotationalSlewRate = 1.5; // percent per second (1 = 100%)
@@ -71,8 +73,8 @@ public final class Constants {
     public static final boolean kGyroReversed = true;
 
     public static class PathPlannerConstants {
-      public static final PathConstraints pathConstraints = new PathConstraints(1, 1, Units.degreesToRadians(180),
-          Units.degreesToRadians(180));
+      public static final PathConstraints pathConstraints = new PathConstraints(0.5, 1, Units.degreesToRadians(360),
+          Units.degreesToRadians(360));
       public static final PathConstraints netConstraints = new PathConstraints(3, 4, Units.degreesToRadians(360),
           Units.degreesToRadians(360));
       public static final double pathGenerationToleranceMeters = 0.011; // Technically it's anything larger than 0.01,
@@ -109,12 +111,12 @@ public final class Constants {
     public static final double feederAllowedErr = 400;
 
     public static final double shooterPower = 0.75;
-    public static final double feederPower = 0.625;
+    public static final double feederPower = 0.5;
 
     public static final double IDLE = 0.0;
     public static final double PASSING = 2000;
     public static final double SHORT_SHOT = 3000;
-    public static final double LONG_SHOT = 3750;
+    public static final double LONG_SHOT = 3250;
 
     // TODO: Add hood angles later if needed
     public enum ShooterState {
@@ -172,7 +174,7 @@ public final class Constants {
     public static final double pivotMaxAccel = 400; // degrees per second squared
     public static final double pivotAllowedErr = 0.02; // degrees
 
-    public static final double INTAKE_DOWN = 23.9;
+    public static final double INTAKE_DOWN = 31;
     public static final double INTAKE_UP = 1.2;
     public static final double OSCILLATE1 = 20.0;
     

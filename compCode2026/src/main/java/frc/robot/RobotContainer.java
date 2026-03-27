@@ -32,6 +32,7 @@ import frc.robot.Commands.drive.TurnToVisionTarget;
 import frc.robot.Commands.shooter.ShootOnMove;
 import frc.robot.Commands.shooter.setShooterState;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
@@ -82,8 +83,8 @@ public class RobotContainer {
                                                 new VisionIOPhotonVision(
                                                                 "leftCamera",
                                                                 new Transform3d(
-                                                                                new Translation3d(-0.0, 0.0, -0.0),
-                                                                                new Rotation3d(0, Math.toRadians(0),
+                                                                                new Translation3d(-0.4, 0.0, -0.0),
+                                                                                new Rotation3d(Math.toRadians(30), Math.toRadians(0),
                                                                                                 Math.toRadians(0))),
                                                                 m_robotDrive::getVisionParameters));
                                 break;
@@ -213,17 +214,17 @@ public class RobotContainer {
                 // -m_driverController.getLeftY() / 2 ,
                 // () -> -m_driverController.getLeftX() / 2));
 
-                // new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
-                //                 .whileTrue(new AlignToTagCommand(m_robotDrive, vision, 26));
-                // new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
-                //                 .whileTrue(PathfindToVision.create(
-                //                                                 m_robotDrive,
-                //                                                 FieldConstants.AprilTagLayoutType.OFFICIAL
-                //                                                                 .getLayout()
-                //                                                                 .getTagPose(26)
-                //                                                                 .get()
-                //                                                                 .toPose2d()));
+                new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
+                               .whileTrue(Commands.sequence(
+                                        PathfindToVision.create(m_robotDrive,  FieldConstants.AprilTagLayoutType.OFFICIAL
+                                                                                .getLayout()
+                                                                                .getTagPose(26)
+                                                                                .get()
+                                                                                .toPose2d()),
+                                        new TurnToVisionTarget(m_robotDrive, vision)
+    ));
 
+//                
 
                 
 
@@ -237,12 +238,12 @@ public class RobotContainer {
                 
 
 
-                new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
-                                .whileTrue(new RunCommand(
-                                                () -> m_intake.reverseIntake(),
-                                                m_intake));
+                // new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
+                //                 .whileTrue(new RunCommand(
+                //                                 () -> m_intake.reverseIntake(),
+                //                                 m_intake));
 
-                new JoystickButton(m_driverController, XboxController.Button.kA.value)
+                new JoystickButton(m_driverController, XboxController.Button.kB.value)
                                 .onTrue(new RunCommand(
                                                 () -> m_intake.resetEncoder(),
                                                 m_intake));

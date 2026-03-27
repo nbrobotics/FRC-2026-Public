@@ -37,7 +37,7 @@ public class setShooterState extends Command {
         }
 
         // After 1 second at speed → run feeders
-        if (hasReachedSpeed && spinupTimer.get() >= 1.0) {
+        if (hasReachedSpeed && spinupTimer.get() >= 1.75) {
             m_shooter.runFeeders();
         }
     }

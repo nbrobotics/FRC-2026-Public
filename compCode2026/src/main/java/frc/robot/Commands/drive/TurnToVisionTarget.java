@@ -11,7 +11,7 @@ public class TurnToVisionTarget extends Command {
   private final DriveSubsystem drive;
   private final Vision vision;
 
-  private final PIDController yawPID = new PIDController(3.5, 0.0, 0.25); // tune later
+  private final PIDController yawPID = new PIDController(1, 0.075, 0.15);
 
   public TurnToVisionTarget(DriveSubsystem drive, Vision vision) {
     this.drive = drive;
@@ -19,7 +19,7 @@ public class TurnToVisionTarget extends Command {
     addRequirements(drive);
 
     yawPID.enableContinuousInput(-Math.PI, Math.PI);
-    yawPID.setTolerance(Math.toRadians(1.0)); // 1 degree
+    yawPID.setTolerance(Math.toRadians(0.5)); // 1 degree
   }
 
   @Override
@@ -39,7 +39,7 @@ public class TurnToVisionTarget extends Command {
 
     double yawError = yawOpt.getAsDouble();
 
-    double omega = yawPID.calculate(yawError, 0.0);
+    double omega = yawPID.calculate((yawError - 0.125), 0.0);
 
     // Clamp rotation speed
     omega = MathUtil.clamp(omega, -3.0, 3.0);
