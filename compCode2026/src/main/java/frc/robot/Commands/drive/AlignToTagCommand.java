@@ -7,81 +7,108 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.Command;
-
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import frc.robot.subsystems.drive.DriveSubsystem;
 import frc.robot.subsystems.vision.Vision;
+import frc.robot.util.FieldConstants;
 
-public class AlignToTagCommand extends Command {
+/**
+ * Aligns the robot to a fixed offset in front of AprilTag 26 (the near hub
+ * face) using PathPlanner's pathfindToPose. Vision pose is seeded at command
+ * start.
+ *
+ * <p>Bind with whileTrue() — cancels on button release, or finishes naturally
+ * when PathPlanner reaches the goal pose.
+ */
+public class AlignToTagCommand extends SequentialCommandGroup {
 
-    // --- Configuration ---
-    private static final double STANDOFF_METERS = 1.5; // Distance to stop in front of tag
-    private final int targetTagID;
-    private static final PathConstraints CONSTRAINTS = new PathConstraints(
-        1.0, 2.5,
-        Math.toRadians(540), Math.toRadians(720)
+  /** The AprilTag ID to align to. */
+  private static final int TARGET_TAG_ID = 26;
+
+  /** Distance in meters to stop in front of the tag face. */
+  private static final double OFFSET_METERS = 1.75;
+
+  // PathPlanner pathfinding constraints — tune to your robot
+  private static final double MAX_VELOCITY_MPS       = 1.0;
+  private static final double MAX_ACCELERATION_MPS2  = 3.0;
+  private static final double MAX_ANGULAR_VEL_RPS    = Units.degreesToRadians(180);
+  private static final double MAX_ANGULAR_ACCEL_RPS2 = Units.degreesToRadians(720);
+
+  /**
+   * Constructs the alignment command.
+   *
+   * @param drive  The drive subsystem (MaxSwerve)
+   * @param vision The vision subsystem
+   */
+  public AlignToTagCommand(DriveSubsystem drive, Vision vision) {
+    addCommands(
+        // Step 1: Seed pose estimator with best vision estimate before moving.
+        Commands.runOnce(() -> seedPoseFromVision(drive, vision)),
+
+        // Step 2: Pathfind to 1.75m in front of tag 26.
+        buildPathfindCommand()
     );
+  }
 
-    private final DriveSubsystem drive;
-    private final Vision vision;
+  /**
+   * Seeds the robot's odometry with the best available vision pose estimate.
+   * If no vision pose is available, odometry is left unchanged.
+   */
+  private static void seedPoseFromVision(DriveSubsystem drive, Vision vision) {
+    vision.getBestVisionPose().ifPresent(pose -> {
+      System.out.println("[AlignToTagCommand] Seeding pose from vision: " + pose);
+      drive.resetOdometry(pose);
+    });
+  }
 
-    private Command pathCommand = null;
-    private boolean validTarget = false;
+  /**
+   * Builds the PathPlanner pathfindToPose command. The tag pose is pulled
+   * directly from the field layout, so camera visibility is not required.
+   */
+  private static Command buildPathfindCommand() {
+    var tagPoseOpt = FieldConstants.AprilTagLayoutType.OFFICIAL
+        .getLayout()
+        .getTagPose(TARGET_TAG_ID);
 
-    public AlignToTagCommand(DriveSubsystem drive, Vision vision, int targetTagID) {
-        this.drive = drive;
-        this.vision = vision;
-        this.targetTagID = targetTagID;
-        addRequirements(drive);
+    if (tagPoseOpt.isEmpty()) {
+      System.err.println("[AlignToTagCommand] Tag " + TARGET_TAG_ID
+          + " not found in field layout. Check your 2026-official.json.");
+      return Commands.none();
     }
 
-    @Override
-    public void initialize() {
-        validTarget = false;
-        pathCommand = null;
+    Pose2d tagPose = tagPoseOpt.get().toPose2d();
+    Pose2d goalPose = computeGoalPose(tagPose);
 
-        // getBestTagPose2d() returns null if no tag is visible
-        Pose2d tagPose = vision.getTagPose2d(targetTagID);
-        if (tagPose == null) {
-            System.out.println("[AlignToTag] No tag visible on init, aborting.");
-            return;
-        }
+    System.out.println("[AlignToTagCommand] Goal pose: " + goalPose);
 
-        // Offset backward from the tag by standoff distance, facing toward it
-        Pose2d goalPose = tagPose.transformBy(
-            new Transform2d(
-                new Translation2d(STANDOFF_METERS, 0.0),
-                new Rotation2d(Math.PI)
-            )
-        );
+    PathConstraints constraints = new PathConstraints(
+        MAX_VELOCITY_MPS,
+        MAX_ACCELERATION_MPS2,
+        MAX_ANGULAR_VEL_RPS,
+        MAX_ANGULAR_ACCEL_RPS2);
 
-        pathCommand = AutoBuilder.pathfindToPose(goalPose, CONSTRAINTS, 0.0);
-        pathCommand.schedule();
-        validTarget = true;
+    return AutoBuilder.pathfindToPose(goalPose, constraints);
+  }
 
-        System.out.println("[AlignToTag] Pathfinding to: " + goalPose);
-    }
+  /**
+   * Computes the goal pose 1.75m directly in front of the tag's face,
+   * with the robot oriented to face the tag.
+   *
+   * <p>AprilTag poses face outward from their field element (+X axis points
+   * away from the element). We step back OFFSET_METERS along that axis and
+   * rotate the robot 180° so it faces inward toward the tag.
+   *
+   * @param tagPose Field-relative Pose2d of the AprilTag
+   * @return Goal Pose2d for the robot
+   */
+  private static Pose2d computeGoalPose(Pose2d tagPose) {
+    Transform2d offset = new Transform2d(
+        new Translation2d(OFFSET_METERS, 0.0),
+        Rotation2d.fromDegrees(180.0));
 
-    @Override
-    public void execute() {
-        // Cancel if tag is lost mid-path
-        if (validTarget && vision.getTagPose2d(targetTagID) == null) {
-            System.out.println("[AlignToTag] Tag lost mid-path, cancelling.");
-            cancel();
-        }
-    }
-
-    @Override
-    public void end(boolean interrupted) {
-        if (pathCommand != null) {
-            pathCommand.cancel();
-        }
-    }
-
-    @Override
-    public boolean isFinished() {
-        if (!validTarget) return true;
-        if (pathCommand == null) return true;
-        return pathCommand.isFinished();
-    }
+    return tagPose.transformBy(offset);
+  }
 }

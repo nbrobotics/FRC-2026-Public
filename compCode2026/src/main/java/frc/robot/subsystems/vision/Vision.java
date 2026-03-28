@@ -25,6 +25,8 @@ import java.util.OptionalDouble;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
+
 import org.littletonrobotics.junction.Logger;
 
 /**
@@ -43,6 +45,8 @@ public class Vision extends SubsystemBase {
   private final VisionIO[] io;
   private final VisionIOInputsAutoLogged[] inputs;
   private final Alert[] disconnectedAlerts;
+
+  private boolean readyToShoot = false;
 
   /**
    * Lists to store vision measurements and poses. These are maintained at the
@@ -106,6 +110,8 @@ public void periodic() {
     SmartDashboard.putNumber("Vision/TargetShooterRPM", rpm);
 });
 
+
+
   getTargetYawErrorRadians().ifPresentOrElse(
       yaw -> {
         SmartDashboard.putNumber("Vision/YawError_rad", yaw);
@@ -115,6 +121,19 @@ public void periodic() {
         SmartDashboard.putNumber("Vision/YawError_rad", 0.0);
         SmartDashboard.putNumber("Vision/YawError_deg", 0.0);
       });
+
+    boolean readyToShoot =
+    getDistanceToTargetMeters().isPresent() &&
+    getTargetYawErrorRadians().isPresent() &&
+    getDistanceToTargetMeters().getAsDouble() >= Constants.ShooterConstants.SHOOT_RANGE_MIN &&
+    getDistanceToTargetMeters().getAsDouble() <= Constants.ShooterConstants.SHOOT_RANGE_MAX &&
+    Math.abs(Math.toDegrees(getTargetYawErrorRadians().getAsDouble())) <= Constants.ShooterConstants.SHOOT_YAW_TOLERANCE;
+
+SmartDashboard.putBoolean("Vision/ReadyToShoot", readyToShoot);
+}
+
+public boolean isReadyToShoot() {
+    return readyToShoot;
 }
 
   /**
@@ -257,6 +276,30 @@ public void periodic() {
 
     return OptionalDouble.empty();
   }
+
+  /**
+ * Returns the best available vision pose estimate across all cameras,
+ * preferring MegaTag2 over MegaTag1. Returns empty if no valid estimate exists.
+ */
+public Optional<Pose2d> getBestVisionPose() {
+    // First pass: try MegaTag2 from any connected camera
+    for (VisionIOInputs input : inputs) {
+        if (!input.connected) continue;
+        if (input.poseEstimateMT2 != null && input.poseEstimateMT2.isValid()) {
+            return Optional.of(input.poseEstimateMT2.pose().toPose2d());
+        }
+    }
+
+    // Second pass: fall back to MegaTag1
+    for (VisionIOInputs input : inputs) {
+        if (!input.connected) continue;
+        if (input.poseEstimateMT1 != null && input.poseEstimateMT1.isValid()) {
+            return Optional.of(input.poseEstimateMT1.pose().toPose2d());
+        }
+    }
+
+    return Optional.empty();
+}
 
   /**
  * Computes the distance from the robot to the closest visible AprilTag.
