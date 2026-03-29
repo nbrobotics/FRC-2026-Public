@@ -4,10 +4,6 @@ on:
   push:
     branches:
       - JP_SpringBreakChanges  # ← replace with your actual branch name
-    paths:
-      - 'docs/**'
-      - 'mkdocs.yml'
-
 permissions:
   contents: read
   pages: write
