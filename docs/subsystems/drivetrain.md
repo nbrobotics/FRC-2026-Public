@@ -1,15 +1,15 @@
 # Drivetrain
 
-The drivetrain is a **swerve drive** — four independently steered and driven modules that allow the robot to move in any direction without rotating. It is the foundation of everything else: autonomous paths, vision alignment, and teleop all depend on it working correctly.
+The drivetrain is a **swerve drive** - four independently steered and driven modules that allow the robot to move in any direction without rotating. It is the foundation of everything else: autonomous paths, vision alignment, and teleop all depend on it working correctly.
 
 ## Hardware
 
 | Component | Details |
 |---|---|
-| Modules | SDS MK4i (or your module type) |
-| Drive motors | Falcon 500 / NEO (update as needed) |
-| Steer motors | Falcon 500 / NEO |
-| IMU | ADIS16470 (SPI) |
+| Modules | Maxswerve |
+| Drive motors | NEO Vortex |
+| Steer motors | NEO 550 |
+| IMU | NAVX 2 |
 | Odometry | `SwerveDrivePoseEstimator` (fuses wheel + vision) |
 
 ## How it works

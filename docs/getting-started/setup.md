@@ -7,8 +7,8 @@ This page walks you through getting the robot code running for the first time.
 Install these tools before anything else:
 
 - [WPILib](https://docs.wpilib.org/en/stable/docs/zero-to-robot/step-2/wpilib-setup.html) — includes VS Code, Java, and all FRC libraries
+- [NI Game Tools](https://www.ni.com/en/support/downloads/drivers/download.frc-game-tools.html?srsltid=AfmBOooDae8z9lLxjLfuZ3pLWXhCnJB2mpeJAO5AxaAbQFWX1H_nZT1h#581857) - for running the robot drive station
 - [REV Hardware Client](https://docs.revrobotics.com/rev-hardware-client) — for configuring SPARK MAX/FLEX controllers
-- [Phoenix Tuner X](https://pro.docs.ctr-electronics.com/en/latest/docs/tuner/index.html) — if using CTRE hardware (Falcons, CANcoders)
 - [Git](https://git-scm.com/)
 
 ## Clone the repo
@@ -32,10 +32,3 @@ Press `Ctrl+Shift+P` → **WPILib: Build Robot Code**. Fix any errors before try
 
 !!! tip
     You can also deploy with the keyboard shortcut `Ctrl+Shift+B` if you've set it up, or by right-clicking `build.gradle` → **Deploy Robot Code**.
-
-## Run simulation
-
-Press `Ctrl+Shift+P` → **WPILib: Simulate Robot Code**. Choose **Sim GUI** for the basic WPILib sim window, or launch AdvantageScope separately and connect to the sim NetworkTables server at `localhost`.
-
-!!! note
-    Not all subsystems behave identically in simulation. Vision pose estimation is mocked and the IMU uses simulated gyro values. Check `SimulationPeriodic()` methods in each subsystem for details.
