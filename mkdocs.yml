@@ -50,11 +50,17 @@ nav:
   - Home: index.md
   - Getting Started:
     - Setup & Deploy: getting-started/setup.md
-    - Simulation: getting-started/simulation.md
   - Subsystems:
+    - Overview: subsystems/overviewSubsystems.md
     - Drivetrain: subsystems/drivetrain.md
+    - Shooter: subsystems/shooter.md
+    - Vision: subsystems/vision.md
+    - Intake: subsystems/intake.md
+    - LEDs: subsystems/leds.md
+    
   - Commands:
     - Overview: commands/overview.md
+    - Shooter State: commands/shooterState.md
 
 plugins:
   - search

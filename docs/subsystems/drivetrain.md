@@ -56,17 +56,20 @@ These live in `Constants.DriveConstants` (update the values to match your robot)
 `DriveSubsystem` doesn't use an internal state enum — its behavior is fully driven by commands. The default command is the teleop field-relative drive command, which reads joystick inputs and calls `drive()` on every loop iteration.
 
 ```java
-driveSubsystem.setDefaultCommand(new TeleopDriveCommand(
-    driveSubsystem,
-    () -> -driverController.getLeftY(),
-    () -> -driverController.getLeftX(),
-    () -> -driverController.getRightX()
-));
+ m_robotDrive.setDefaultCommand(
+                                // The left stick controls translation of the robot.
+                                // Turning is controlled by the X axis of the right stick.
+                                new RunCommand(
+                                                () -> m_robotDrive.drive(
+                                                                -MathUtil.applyDeadband(m_driverController.getLeftY(),
+                                                                                OIConstants.kDriveDeadband),
+                                                                -MathUtil.applyDeadband(m_driverController.getLeftX(),
+                                                                                OIConstants.kDriveDeadband),
+                                                                -MathUtil.applyDeadband(m_driverController.getRightX(),
+                                                                                OIConstants.kDriveDeadband),
+                                                                false),
+                                                m_robotDrive));
 ```
-
-## Simulation
-
-`DriveSubsystem` is compatible with AdvantageKit simulation. Module states are published to NetworkTables and visible in the Elastic dashboard or AdvantageScope.
 
 ## Known issues & future improvements
 
