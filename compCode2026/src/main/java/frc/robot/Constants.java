@@ -113,9 +113,9 @@ public final class Constants {
     public static final double shooterPower = 0.75;
     public static final double feederPower = 0.5;
 
-  public static final double SHOOT_RANGE_MIN = 1.0;   // meters
-  public static final double SHOOT_RANGE_MAX = 1.75;   // meters
-  public static final double SHOOT_YAW_TOLERANCE = 2.0; // degrees
+  public static final double SHOOT_RANGE_MIN = 1.25;   // meters
+  public static final double SHOOT_RANGE_MAX = 1.5;   // meters
+  public static final double SHOOT_YAW_TOLERANCE = 4.5; // degrees
 
     public static final double IDLE = 0.0;
     public static final double PASSING = 2000;

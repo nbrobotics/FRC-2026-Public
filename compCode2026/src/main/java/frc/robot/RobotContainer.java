@@ -113,7 +113,7 @@ public class RobotContainer {
                                 break;
                 }
 
-                NamedCommands.registerCommand("fireBall", new setShooterState(m_shooter, ShooterState.LONG_SHOT));
+                NamedCommands.registerCommand("fireBall", new setShooterState(m_shooter, m_intake, ShooterState.LONG_SHOT));
                 NamedCommands.registerCommand("stopBall", new RunCommand(() -> m_shooter.stopShooter(), m_shooter));
                 // NamedCommands.registerCommand("stopBall", new setShooterState(m_shooter,
                 // ShooterState.IDLE));
@@ -207,19 +207,18 @@ public class RobotContainer {
                                                 () -> m_robotDrive.zeroHeading(),
                                                 m_robotDrive));
 
-                // new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
-                // .whileTrue(Commands.sequence(
-                // PathfindToVision.create(m_robotDrive,
-                // FieldConstants.AprilTagLayoutType.OFFICIAL
-                // .getLayout()
-                // .getTagPose(26)
-                // .get()
-                // .toPose2d()),
-                // new TurnToVisionTarget(m_robotDrive, vision)
-                // ));
                 new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
-                                .whileTrue(new AlignToTagCommand(m_robotDrive, vision));
-
+                                .whileTrue(new RunCommand(
+                                                () -> m_robotDrive.drive(
+                                                                -MathUtil.applyDeadband(m_driverController.getLeftY(),
+                                                                                OIConstants.kDriveDeadband) / 6,
+                                                                -MathUtil.applyDeadband(m_driverController.getLeftX(),
+                                                                                OIConstants.kDriveDeadband) / 6,
+                                                                -MathUtil.applyDeadband(m_driverController.getRightX(),
+                                                                                OIConstants.kDriveDeadband) / 6,
+                                                                false),
+                                                m_robotDrive));
+               
                 new JoystickButton(m_driverController, Button.kR1.value)
                                 .onTrue(new setIntakePivot(m_intake, PivotState.INTAKE_DOWN));
 
@@ -243,7 +242,9 @@ public class RobotContainer {
 
                 // Set shooter states when right trigger is held
                 new Trigger(() -> m_operatorController.getRightTriggerAxis() > 0.5)
-                                .whileTrue(new setShooterState(m_shooter, ShooterState.LONG_SHOT));
+                                .whileTrue(new setShooterState(m_shooter, m_intake, ShooterState.LONG_SHOT));
+
+
 
                 new Trigger(() -> m_operatorController.getRightTriggerAxis() > 0.5)
                                 .whileTrue(Commands.run(leds::setShooting, leds));
@@ -283,7 +284,7 @@ public class RobotContainer {
                                                 () -> m_shooter.stopFeeders(),
                                                 m_shooter));
 
-                new JoystickButton(m_operatorController, XboxController.Button.kA.value)
+                new JoystickButton(m_driverController, XboxController.Button.kA.value)
                                 .whileTrue(Commands.run(leds::fillHopper, leds));
         }
 

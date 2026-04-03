@@ -1,19 +1,22 @@
 package frc.robot.Commands.shooter;
 
 import frc.robot.Constants.ShooterConstants;
+import frc.robot.subsystems.IntakeSubsystem;
 import frc.robot.subsystems.shooter.ShooterSubsystem;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj.Timer;
 
 public class setShooterState extends Command {
     private final ShooterSubsystem m_shooter;
+    private final IntakeSubsystem m_intake;
     private final ShooterConstants.ShooterState targetShooterState;
 
     private final Timer spinupTimer = new Timer();
     private boolean hasReachedSpeed = false;
 
-    public setShooterState(ShooterSubsystem m_shooter, ShooterConstants.ShooterState targetShooterState) {
+    public setShooterState(ShooterSubsystem m_shooter, IntakeSubsystem m_intake, ShooterConstants.ShooterState targetShooterState) {
         this.m_shooter = m_shooter;
+        this.m_intake = m_intake;
         this.targetShooterState = targetShooterState;
         addRequirements(m_shooter);
     }
@@ -39,6 +42,7 @@ public class setShooterState extends Command {
         // After 1 second at speed → run feeders
         if (hasReachedSpeed && spinupTimer.get() >= 1.75) {
             m_shooter.runFeeders();
+            m_intake.runIntake();
         }
     }
 
@@ -46,6 +50,7 @@ public class setShooterState extends Command {
     public void end(boolean interrupted) {
         spinupTimer.stop();
         m_shooter.stopShooter();
+        m_intake.stopIntake();
     }
 }
 
