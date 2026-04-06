@@ -13,6 +13,7 @@ import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj.PS4Controller.Button;
+import edu.wpi.first.wpilibj.RobotController;
 import frc.robot.Constants.OIConstants;
 import frc.robot.Constants.IntakeConstants.PivotState;
 import frc.robot.Constants.ShooterConstants.ShooterState;
@@ -113,7 +114,7 @@ public class RobotContainer {
                                 break;
                 }
 
-                NamedCommands.registerCommand("fireBall", new setShooterState(m_shooter, m_intake, ShooterState.LONG_SHOT));
+                NamedCommands.registerCommand("fireBall", new setShooterState(m_shooter, m_intake));
                 NamedCommands.registerCommand("stopBall", new RunCommand(() -> m_shooter.stopShooter(), m_shooter));
                 // NamedCommands.registerCommand("stopBall", new setShooterState(m_shooter,
                 // ShooterState.IDLE));
@@ -207,6 +208,14 @@ public class RobotContainer {
                                                 () -> m_robotDrive.zeroHeading(),
                                                 m_robotDrive));
 
+                new Trigger(() -> RobotController.getBatteryVoltage() < 8.5)
+                                .onTrue(new InstantCommand(() -> leds.setLowBattery()));
+
+                new Trigger(() -> {
+                        double t = DriverStation.getMatchTime();
+                        return t > 0 && t <= 15;
+                }).onTrue(new InstantCommand(() -> leds.setEndgame()));
+
                 new Trigger(() -> m_driverController.getLeftTriggerAxis() > 0.5)
                                 .whileTrue(new RunCommand(
                                                 () -> m_robotDrive.drive(
@@ -218,7 +227,7 @@ public class RobotContainer {
                                                                                 OIConstants.kDriveDeadband) / 6,
                                                                 false),
                                                 m_robotDrive));
-               
+
                 new JoystickButton(m_driverController, Button.kR1.value)
                                 .onTrue(new setIntakePivot(m_intake, PivotState.INTAKE_DOWN));
 
@@ -228,6 +237,11 @@ public class RobotContainer {
                 new JoystickButton(m_driverController, XboxController.Button.kB.value)
                                 .onTrue(new RunCommand(
                                                 () -> m_intake.resetEncoder(),
+                                                m_intake));
+
+                new JoystickButton(m_driverController, XboxController.Button.kX.value)
+                                .whileTrue(new RunCommand(
+                                                () -> m_robotDrive.setX(),
                                                 m_intake));
 
                 new Trigger(() -> m_driverController.getRightTriggerAxis() > 0.5)
@@ -242,25 +256,23 @@ public class RobotContainer {
 
                 // Set shooter states when right trigger is held
                 new Trigger(() -> m_operatorController.getRightTriggerAxis() > 0.5)
-                                .whileTrue(new setShooterState(m_shooter, m_intake, ShooterState.LONG_SHOT));
+                                .whileTrue(new setShooterState(m_shooter, m_intake));
 
+                new JoystickButton(m_operatorController, XboxController.Button.kA.value)
+                                .onTrue(new InstantCommand(
+                                                () -> m_shooter.setDesiredState(ShooterState.SHORT_SHOT),
+                                                m_shooter));
 
+                new JoystickButton(m_operatorController, XboxController.Button.kB.value)
+                                .onTrue(new InstantCommand(
+                                                () -> m_shooter.setDesiredState(ShooterState.LONG_SHOT),
+                                                m_shooter));
 
                 new Trigger(() -> m_operatorController.getRightTriggerAxis() > 0.5)
                                 .whileTrue(Commands.run(leds::setShooting, leds));
 
                 new Trigger(() -> m_operatorController.getRightTriggerAxis() == 0.0)
                                 .whileTrue(new RunCommand(
-                                                () -> m_shooter.stopFeeders(),
-                                                m_shooter));
-
-                new JoystickButton(m_operatorController, Button.kR1.value)
-                                .whileTrue(new RunCommand(
-                                                () -> m_shooter.runFeeders(),
-                                                m_shooter));
-
-                new JoystickButton(m_operatorController, Button.kR1.value)
-                                .onFalse(new RunCommand(
                                                 () -> m_shooter.stopFeeders(),
                                                 m_shooter));
 
@@ -274,15 +286,25 @@ public class RobotContainer {
                                                 () -> m_shooter.stopShooter(),
                                                 m_shooter));
 
-                new JoystickButton(m_operatorController, Button.kL1.value)
+                new JoystickButton(m_operatorController, XboxController.Button.kLeftBumper.value)
                                 .whileTrue(new RunCommand(
-                                                () -> m_shooter.reverseFeeders(),
+                                                () -> m_shooter.unjamFeeders(),
                                                 m_shooter));
 
-                new JoystickButton(m_operatorController, Button.kR1.value)
+                // new JoystickButton(m_operatorController, XboxController.Button.kLeftBumper.value)
+                //                 .whileTrue(new RunCommand(
+                //                                 () -> m_shooter.reverseShooter(),
+                //                                 m_shooter));
+
+                new JoystickButton(m_operatorController, XboxController.Button.kLeftBumper.value)
                                 .onFalse(new RunCommand(
                                                 () -> m_shooter.stopFeeders(),
                                                 m_shooter));
+
+                // new JoystickButton(m_operatorController, XboxController.Button.kLeftBumper.value)
+                //                 .onFalse(new RunCommand(
+                //                                 () -> m_shooter.stopShooter(),
+                //                                 m_shooter));
 
                 new JoystickButton(m_driverController, XboxController.Button.kA.value)
                                 .whileTrue(Commands.run(leds::fillHopper, leds));

@@ -9,20 +9,20 @@ import edu.wpi.first.wpilibj.Timer;
 public class setShooterState extends Command {
     private final ShooterSubsystem m_shooter;
     private final IntakeSubsystem m_intake;
-    private final ShooterConstants.ShooterState targetShooterState;
+    private ShooterConstants.ShooterState targetShooterState;
 
     private final Timer spinupTimer = new Timer();
     private boolean hasReachedSpeed = false;
 
-    public setShooterState(ShooterSubsystem m_shooter, IntakeSubsystem m_intake, ShooterConstants.ShooterState targetShooterState) {
+    public setShooterState(ShooterSubsystem m_shooter, IntakeSubsystem m_intake) {
         this.m_shooter = m_shooter;
         this.m_intake = m_intake;
-        this.targetShooterState = targetShooterState;
         addRequirements(m_shooter);
     }
 
     @Override
     public void initialize() {
+        targetShooterState = m_shooter.getCurrentShooterState(); // read at trigger time
         m_shooter.setShooterState(targetShooterState);
 
         spinupTimer.stop();
@@ -37,10 +37,11 @@ public class setShooterState extends Command {
         if (!hasReachedSpeed && m_shooter.shooterAtSpeed(targetShooterState.speedRpm)) {
             hasReachedSpeed = true;
             spinupTimer.start();
+             m_shooter.unjamFeeders();
         }
 
-        // After 1 second at speed → run feeders
-        if (hasReachedSpeed && spinupTimer.get() >= 1.75) {
+        // After 1.5 second at speed → run feeders
+        if (hasReachedSpeed && spinupTimer.get() >= 1.5) {
             m_shooter.runFeeders();
             m_intake.runIntake();
         }

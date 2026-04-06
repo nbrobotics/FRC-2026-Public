@@ -119,7 +119,7 @@ public final class Constants {
 
     public static final double IDLE = 0.0;
     public static final double PASSING = 2000;
-    public static final double SHORT_SHOT = 3000;
+    public static final double SHORT_SHOT = 2750;
     public static final double LONG_SHOT = 3250;
 
     // TODO: Add hood angles later if needed

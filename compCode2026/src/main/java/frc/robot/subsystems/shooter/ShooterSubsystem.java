@@ -31,7 +31,7 @@ public class ShooterSubsystem extends SubsystemBase {
     private final RelativeEncoder backFeederEncoder;
     private final RelativeEncoder frontFeederEncoder;
 
-    private ShooterConstants.ShooterState currentState1;
+    private ShooterState currentState1 = ShooterState.LONG_SHOT; // default
     private ShooterConstants.FeederState currentState2;
 
     @SuppressWarnings("removal")
@@ -77,6 +77,10 @@ public class ShooterSubsystem extends SubsystemBase {
         shooter1PID.setSetpoint(-targetRPM, SparkMax.ControlType.kMAXMotionVelocityControl);
         shooter2PID.setSetpoint(targetRPM, SparkMax.ControlType.kMAXMotionVelocityControl);
     }
+
+    public void setDesiredState(ShooterState state) {
+        currentState1 = state;
+}
 
     public void setFeederState(ShooterConstants.FeederState feederState) {
         currentState2 = feederState;
@@ -143,6 +147,11 @@ public class ShooterSubsystem extends SubsystemBase {
         frontFeeder.set(-0.55);
     }
 
+    public void unjamFeeders() {
+        // backFeeder.set(0.15);
+        frontFeeder.set(0.65);
+    }
+
     public void reverseFeeders() {
         backFeeder.set(ShooterConstants.feederPower * 1.5);
         frontFeeder.set(ShooterConstants.feederPower * 1.5);
@@ -150,8 +159,8 @@ public class ShooterSubsystem extends SubsystemBase {
     }
 
     public void reverseShooter() {
-        shooterMotor1.set(ShooterConstants.shooterPower);
-        shooterMotor2.set(-ShooterConstants.shooterPower);
+        shooterMotor1.set(0.45);
+        shooterMotor2.set(-0.45);
     }
 
 

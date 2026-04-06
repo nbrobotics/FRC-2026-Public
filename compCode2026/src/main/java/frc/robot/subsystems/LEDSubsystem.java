@@ -23,4 +23,6 @@ public class LEDSubsystem extends SubsystemBase {
     public void setAligned()      { setPattern(BlinkinPattern.GREEN); }
     public void setShooting()     { setPattern(BlinkinPattern.STROBE_GOLD); }
     public void fillHopper()      { setPattern(BlinkinPattern.STROBE_WHITE); }
+    public void setLowBattery()   { setPattern(BlinkinPattern.FIRE_LARGE); }
+    public void setEndgame()      { setPattern(BlinkinPattern.SINELON_FOREST_PALETTE); }
 }
