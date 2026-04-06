@@ -165,15 +165,16 @@ public class DriveSubsystem extends SubsystemBase {
             m_rearRight.getPosition()
         });
 
-    // poseEstimator.update(Rotation2d.fromDegrees(-m_gyro.getAngle()), new SwerveModulePosition[] {
-    //     m_frontLeft.getPosition(),
-    //     m_frontRight.getPosition(),
-    //     m_rearLeft.getPosition(),
-    //     m_rearRight.getPosition()
-    // });
+    poseEstimator.update(Rotation2d.fromDegrees(-m_gyro.getAngle()), new SwerveModulePosition[] {
+        m_frontLeft.getPosition(),
+        m_frontRight.getPosition(),
+        m_rearLeft.getPosition(),
+        m_rearRight.getPosition()
+    });
 
     SmartDashboard.putNumber("Gyro X", getHeading());
     SmartDashboard.putNumber("Gyro Rate", getTurnRate());
+    SmartDashboard.putNumber("Robot Heading", getRobotPose().getRotation().getDegrees());
     // SmartDashboard.putNumber("Gyro Y", m_gyro.getAngle(IMUAxis.kY));
     // SmartDashboard.putNumber("Gyro Z", -m_gyro.getAngle());
   }
@@ -183,9 +184,9 @@ public class DriveSubsystem extends SubsystemBase {
    *
    * @return The pose.
    */
-//   public Pose2d getPose() {
-//     return poseEstimator.getEstimatedPosition();
-// }
+  public Pose2d getPose() {
+    return poseEstimator.getEstimatedPosition();
+}
 
 public Pose2d getRobotPose() {
     return m_odometry.getPoseMeters(); // ignores vision!
@@ -404,9 +405,9 @@ public Pose2d getRobotPose() {
 
   /** Returns the latest estimated pose from the pose estimator. */
   @AutoLogOutput(key = "EstimatedPose")
-  public Pose2d getPose() {
-    return poseEstimator.getEstimatedPosition();
-  }
+  // public Pose2d getPose() {
+  //   return poseEstimator.getEstimatedPosition();
+  // }
 
   /** Returns the latest estimated rotation from the pose estimator. */
   public Rotation2d getRotation() {

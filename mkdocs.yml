@@ -1,0 +1,66 @@
+site_name: Team 8767 Robot Docs
+site_description: Programming documentation for our FRC robot
+site_url: https://nbrobotics.github.io/2025-2026_Competition/
+
+theme:
+  name: material
+  palette:
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+  features:
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.annotate
+    - content.code.copy
+  icon:
+    repo: fontawesome/brands/github
+
+repo_name: nbrobotics/2025-2026_Competition
+repo_url: https://github.com/nbrobotics/2025-2026_Competition
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - Getting Started:
+    - Setup & Deploy: getting-started/setup.md
+  - Subsystems:
+    - Overview: subsystems/overviewSubsystems.md
+    - Drivetrain: subsystems/drivetrain.md
+    - Shooter: subsystems/shooter.md
+    - Vision: subsystems/vision.md
+    - Intake: subsystems/intake.md
+    - LEDs: subsystems/leds.md
+    
+  - Commands:
+    - Overview: commands/overview.md
+    - Shooter State: commands/shooterState.md
+
+plugins:
+  - search
