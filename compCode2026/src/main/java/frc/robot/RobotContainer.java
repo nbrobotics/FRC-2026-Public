@@ -24,24 +24,16 @@ import frc.robot.subsystems.shooter.ShooterSubsystem;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionIO;
 import frc.robot.subsystems.vision.VisionIOPhotonVision;
-import frc.robot.util.FieldConstants;
-import frc.robot.Commands.oscillateIntake;
 import frc.robot.Commands.setIntakePivot;
-import frc.robot.Commands.drive.AimAtVisionTarget;
-import frc.robot.Commands.drive.AlignToTagCommand;
-import frc.robot.Commands.drive.PathfindToVision;
 import frc.robot.Commands.drive.TurnToVisionTarget;
-import frc.robot.Commands.shooter.ShootOnMove;
 import frc.robot.Commands.shooter.setShooterState;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
-import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj.DriverStation;
-
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
 import com.pathplanner.lib.util.PathPlannerLogging;
@@ -269,7 +261,15 @@ public class RobotContainer {
                                                 m_shooter));
 
                 new Trigger(() -> m_operatorController.getRightTriggerAxis() > 0.5)
-                                .whileTrue(Commands.run(leds::setShooting, leds));
+                .whileTrue(Commands.run(() -> {
+                        if (m_shooter.getCurrentShooterState() == ShooterState.SHORT_SHOT) {
+                                leds.setShootingShort();
+                        } else if (m_shooter.getCurrentShooterState() == ShooterState.LONG_SHOT) {
+                                leds.setShootingLong();
+                        } else {
+                                leds.setShootingLong(); 
+                        }
+                }, leds));
 
                 new Trigger(() -> m_operatorController.getRightTriggerAxis() == 0.0)
                                 .whileTrue(new RunCommand(

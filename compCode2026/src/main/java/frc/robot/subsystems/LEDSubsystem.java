@@ -21,7 +21,8 @@ public class LEDSubsystem extends SubsystemBase {
     public void setIdleBlue()     { setPattern(BlinkinPattern. COLOR_WAVES_OCEAN_PALETTE); }
     public void setIdleRed()      { setPattern(BlinkinPattern. COLOR_WAVES_LAVA_PALETTE); }
     public void setAligned()      { setPattern(BlinkinPattern.GREEN); }
-    public void setShooting()     { setPattern(BlinkinPattern.STROBE_GOLD); }
+    public void setShootingLong() { setPattern(BlinkinPattern.STROBE_GOLD); }
+    public void setShootingShort() { setPattern(BlinkinPattern.STROBE_WHITE); }
     public void fillHopper()      { setPattern(BlinkinPattern.STROBE_WHITE); }
     public void setLowBattery()   { setPattern(BlinkinPattern.FIRE_LARGE); }
     public void setEndgame()      { setPattern(BlinkinPattern.SINELON_FOREST_PALETTE); }
