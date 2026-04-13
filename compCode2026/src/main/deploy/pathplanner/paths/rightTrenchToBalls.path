@@ -3,29 +3,29 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 3.689714693295292,
-        "y": 7.690171184022825
+        "x": 4.37546362339515,
+        "y": 0.36689015691868687
       },
       "prevControl": null,
       "nextControl": {
-        "x": 3.4697574893009984,
-        "y": 7.4572753209700435
+        "x": 6.381198288159771,
+        "y": 0.3798288159771739
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 2.978088445078458,
-        "y": 4.623708987161199
+        "x": 7.791269614835947,
+        "y": 1.0
       },
       "prevControl": {
-        "x": 2.8521333688896786,
-        "y": 4.256328462339738
+        "x": 7.480741797432238,
+        "y": 1.0
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "shootCenter"
+      "linkedName": "rightBalls"
     }
   ],
   "rotationTargets": [],
@@ -33,26 +33,26 @@
   "pointTowardsZones": [],
   "eventMarkers": [
     {
-      "name": "fireBall",
-      "waypointRelativePos": 1.0,
+      "name": "intakeDown",
+      "waypointRelativePos": 0.2721046077210475,
       "endWaypointRelativePos": null,
       "command": null
     }
   ],
   "globalConstraints": {
-    "maxVelocity": 1.0,
+    "maxVelocity": 2.0,
     "maxAcceleration": 1.0,
-    "maxAngularVelocity": 360.0,
-    "maxAngularAcceleration": 720.0,
+    "maxAngularVelocity": 180.0,
+    "maxAngularAcceleration": 180.0,
     "nominalVoltage": 12.0,
     "unlimited": false
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": 90.0
   },
   "reversed": false,
-  "folder": null,
+  "folder": "rightTrenchAuto",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 0.0

@@ -34,13 +34,13 @@ public class ShooterSubsystem extends SubsystemBase {
     private ShooterState currentState1 = ShooterState.LONG_SHOT; // default
     private ShooterConstants.FeederState currentState2;
 
-    @SuppressWarnings("removal")
+    
     public ShooterSubsystem() {
         shooterMotor1 = new SparkMax(ShooterConstants.kShooter1CanID, MotorType.kBrushless);
         shooterMotor2 = new SparkMax(ShooterConstants.kShooter2CanID, MotorType.kBrushless);
         backFeeder = new SparkMax(ShooterConstants.kBackFeederCanID, MotorType.kBrushless);
         frontFeeder = new SparkMax(ShooterConstants.kFrontFeederCanID, MotorType.kBrushless);
-
+        
         shooterMotor1.configure(Configs.shooterSubsystem.shooter1Config, ResetMode.kResetSafeParameters,
                 PersistMode.kPersistParameters);
         shooterMotor2.configure(Configs.shooterSubsystem.shooter2Config, ResetMode.kResetSafeParameters,
