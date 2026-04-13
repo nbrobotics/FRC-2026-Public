@@ -219,7 +219,7 @@ public class RobotContainer {
                                                                                 OIConstants.kDriveDeadband) / 6,
                                                                 -MathUtil.applyDeadband(m_driverController.getRightX(),
                                                                                 OIConstants.kDriveDeadband) / 6,
-                                                                false),
+                                                                true),
                                                 m_robotDrive));
 
                 new JoystickButton(m_driverController, Button.kR1.value)

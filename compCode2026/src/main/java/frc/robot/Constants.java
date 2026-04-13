@@ -70,6 +70,8 @@ public final class Constants {
     public static final int kFrontRightTurningCanId = 1;
     public static final int kRearRightTurningCanId = 3;
 
+    public static final int kGyroCanID = 17;
+
     public static final boolean kGyroReversed = true;
 
     public static class PathPlannerConstants {
