@@ -158,7 +158,7 @@ public class RobotContainer {
                                                                                 OIConstants.kDriveDeadband),
                                                                 -MathUtil.applyDeadband(m_driverController.getRightX(),
                                                                                 OIConstants.kDriveDeadband),
-                                                                false),
+                                                                true),
                                                 m_robotDrive));
 
                 leds.setDefaultCommand(Commands.run(() -> {
