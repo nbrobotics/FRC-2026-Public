@@ -6,7 +6,7 @@ import frc.robot.subsystems.shooter.ShooterSubsystem;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj.Timer;
 
-public class setShooterState extends Command {
+public class setShooterStateTele extends Command {
     private final ShooterSubsystem m_shooter;
     private final IntakeSubsystem m_intake;
     private ShooterConstants.ShooterState targetShooterState;
@@ -14,7 +14,7 @@ public class setShooterState extends Command {
     private final Timer spinupTimer = new Timer();
     private boolean hasReachedSpeed = false;
 
-    public setShooterState(ShooterSubsystem m_shooter, IntakeSubsystem m_intake) {
+    public setShooterStateTele(ShooterSubsystem m_shooter, IntakeSubsystem m_intake) {
         this.m_shooter = m_shooter;
         this.m_intake = m_intake;
         addRequirements(m_shooter);
