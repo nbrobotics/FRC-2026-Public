@@ -148,7 +148,7 @@ public class ShooterSubsystem extends SubsystemBase {
     }
 
     public void unjamFeeders() {
-        // backFeeder.set(0.15);
+        backFeeder.set(0.15);
         frontFeeder.set(0.65);
     }
 

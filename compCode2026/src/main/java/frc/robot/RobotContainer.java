@@ -24,24 +24,17 @@ import frc.robot.subsystems.shooter.ShooterSubsystem;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionIO;
 import frc.robot.subsystems.vision.VisionIOPhotonVision;
-import frc.robot.util.FieldConstants;
-import frc.robot.Commands.oscillateIntake;
 import frc.robot.Commands.setIntakePivot;
-import frc.robot.Commands.drive.AimAtVisionTarget;
-import frc.robot.Commands.drive.AlignToTagCommand;
-import frc.robot.Commands.drive.PathfindToVision;
 import frc.robot.Commands.drive.TurnToVisionTarget;
-import frc.robot.Commands.shooter.ShootOnMove;
-import frc.robot.Commands.shooter.setShooterState;
+import frc.robot.Commands.shooter.setShooterStateAuto;
+import frc.robot.Commands.shooter.setShooterStateTele;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
-import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj.DriverStation;
-
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
 import com.pathplanner.lib.util.PathPlannerLogging;
@@ -114,7 +107,7 @@ public class RobotContainer {
                                 break;
                 }
 
-                NamedCommands.registerCommand("fireBall", new setShooterState(m_shooter, m_intake));
+                NamedCommands.registerCommand("fireBall", new setShooterStateAuto(m_shooter, m_intake));
                 NamedCommands.registerCommand("stopBall", new RunCommand(() -> m_shooter.stopShooter(), m_shooter));
                 // NamedCommands.registerCommand("stopBall", new setShooterState(m_shooter,
                 // ShooterState.IDLE));
@@ -130,6 +123,7 @@ public class RobotContainer {
                 configureButtonBindings();
 
                 autoChooser = AutoBuilder.buildAutoChooser();
+                SmartDashboard.putData("Auto Chooser", autoChooser);
 
                 field = new Field2d();
                 SmartDashboard.putData("Field", field);
@@ -231,8 +225,8 @@ public class RobotContainer {
                 new JoystickButton(m_driverController, Button.kR1.value)
                                 .onTrue(new setIntakePivot(m_intake, PivotState.INTAKE_DOWN));
 
-                new JoystickButton(m_driverController, Button.kL1.value)
-                                .onTrue(new setIntakePivot(m_intake, PivotState.INTAKE_UP));
+                // new JoystickButton(m_driverController, Button.kL1.value)
+                //                 .onTrue(new setIntakePivot(m_intake, PivotState.INTAKE_UP));
 
                 new JoystickButton(m_driverController, XboxController.Button.kB.value)
                                 .onTrue(new RunCommand(
@@ -254,9 +248,19 @@ public class RobotContainer {
                                                 () -> m_intake.stopIntake(),
                                                 m_intake));
 
+                new JoystickButton(m_driverController, XboxController.Button.kLeftBumper.value)
+                                .whileTrue(new RunCommand(
+                                                () -> m_intake.reverseIntake(),
+                                                m_shooter));
+
+                new JoystickButton(m_driverController, XboxController.Button.kLeftBumper.value)
+                                .whileFalse(new RunCommand(
+                                                () -> m_intake.stopIntake(),
+                                                m_shooter));
+
                 // Set shooter states when right trigger is held
                 new Trigger(() -> m_operatorController.getRightTriggerAxis() > 0.5)
-                                .whileTrue(new setShooterState(m_shooter, m_intake));
+                                .whileTrue(new setShooterStateTele(m_shooter, m_intake));
 
                 new JoystickButton(m_operatorController, XboxController.Button.kA.value)
                                 .onTrue(new InstantCommand(
@@ -269,7 +273,15 @@ public class RobotContainer {
                                                 m_shooter));
 
                 new Trigger(() -> m_operatorController.getRightTriggerAxis() > 0.5)
-                                .whileTrue(Commands.run(leds::setShooting, leds));
+                .whileTrue(Commands.run(() -> {
+                        if (m_shooter.getCurrentShooterState() == ShooterState.SHORT_SHOT) {
+                                leds.setShootingShort();
+                        } else if (m_shooter.getCurrentShooterState() == ShooterState.LONG_SHOT) {
+                                leds.setShootingLong();
+                        } else {
+                                leds.setShootingLong(); 
+                        }
+                }, leds));
 
                 new Trigger(() -> m_operatorController.getRightTriggerAxis() == 0.0)
                                 .whileTrue(new RunCommand(
