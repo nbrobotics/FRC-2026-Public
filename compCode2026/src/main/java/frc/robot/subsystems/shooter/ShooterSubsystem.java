@@ -35,6 +35,7 @@ public class ShooterSubsystem extends SubsystemBase {
     private ShooterConstants.FeederState currentState2;
 
     
+    @SuppressWarnings("removal")
     public ShooterSubsystem() {
         shooterMotor1 = new SparkMax(ShooterConstants.kShooter1CanID, MotorType.kBrushless);
         shooterMotor2 = new SparkMax(ShooterConstants.kShooter2CanID, MotorType.kBrushless);
