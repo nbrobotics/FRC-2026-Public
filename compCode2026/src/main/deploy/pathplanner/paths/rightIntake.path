@@ -21,7 +21,7 @@
       },
       "prevControl": {
         "x": 7.787856442049937,
-        "y": 3.670390394139057
+        "y": 3.6703903941390577
       },
       "nextControl": null,
       "isLocked": false,
@@ -41,13 +41,13 @@
     "unlimited": false
   },
   "goalEndState": {
-    "velocity": 0,
+    "velocity": 2.0,
     "rotation": 90.0
   },
   "reversed": false,
   "folder": "rightTrenchAuto",
   "idealStartingState": {
-    "velocity": 0,
+    "velocity": 1.0,
     "rotation": 90.0
   },
   "useDefaultConstraints": true
