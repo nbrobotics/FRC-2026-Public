@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 4.37546362339515,
-        "y": 0.36689015691868687
+        "x": 3.689714693295292,
+        "y": 0.34101283880171307
       },
       "prevControl": null,
       "nextControl": {
-        "x": 6.381198288159771,
-        "y": 0.3798288159771739
+        "x": 5.630513552068472,
+        "y": 0.8844365192582018
       },
       "isLocked": false,
       "linkedName": null
@@ -31,14 +31,7 @@
   "rotationTargets": [],
   "constraintZones": [],
   "pointTowardsZones": [],
-  "eventMarkers": [
-    {
-      "name": "intakeDown",
-      "waypointRelativePos": 0.2721046077210475,
-      "endWaypointRelativePos": null,
-      "command": null
-    }
-  ],
+  "eventMarkers": [],
   "globalConstraints": {
     "maxVelocity": 2.0,
     "maxAcceleration": 1.0,

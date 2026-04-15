@@ -5,34 +5,47 @@
     "data": {
       "commands": [
         {
-          "type": "path",
-          "data": {
-            "pathName": "rightTrenchToBalls"
-          }
-        },
-        {
           "type": "sequential",
           "data": {
             "commands": [
               {
                 "type": "named",
                 "data": {
-                  "name": "runIntake"
+                  "name": "intakeDown"
                 }
               },
               {
                 "type": "wait",
                 "data": {
-                  "waitTime": 0.5
+                  "waitTime": 3.0
+                }
+              },
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "rightTrenchToBalls"
                 }
               }
             ]
           }
         },
         {
-          "type": "path",
+          "type": "parallel",
           "data": {
-            "pathName": "rightIntake"
+            "commands": [
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "rightIntake"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "runIntake"
+                }
+              }
+            ]
           }
         },
         {
@@ -45,6 +58,18 @@
           "type": "path",
           "data": {
             "pathName": "rightShootFromBalls"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "fireBall"
+          }
+        },
+        {
+          "type": "wait",
+          "data": {
+            "waitTime": 5.0
           }
         }
       ]

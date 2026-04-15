@@ -5,34 +5,47 @@
     "data": {
       "commands": [
         {
-          "type": "path",
-          "data": {
-            "pathName": "leftTrenchToBalls"
-          }
-        },
-        {
           "type": "sequential",
           "data": {
             "commands": [
               {
                 "type": "named",
                 "data": {
-                  "name": "runIntake"
+                  "name": "intakeDown"
                 }
               },
               {
                 "type": "wait",
                 "data": {
-                  "waitTime": 0.5
+                  "waitTime": 3.0
+                }
+              },
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "leftTrenchToBalls"
                 }
               }
             ]
           }
         },
         {
-          "type": "path",
+          "type": "parallel",
           "data": {
-            "pathName": "leftIntake"
+            "commands": [
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "leftIntake"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "runIntake"
+                }
+              }
+            ]
           }
         },
         {
@@ -42,9 +55,28 @@
           }
         },
         {
-          "type": "path",
+          "type": "sequential",
           "data": {
-            "pathName": "leftShootFromBalls"
+            "commands": [
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "leftShootFromBalls"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "fireBall"
+                }
+              },
+              {
+                "type": "wait",
+                "data": {
+                  "waitTime": 5.0
+                }
+              }
+            ]
           }
         }
       ]
