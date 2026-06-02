@@ -5,19 +5,44 @@
     "data": {
       "commands": [
         {
+          "type": "sequential",
+          "data": {
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "intakeDown"
+                }
+              },
+              {
+                "type": "wait",
+                "data": {
+                  "waitTime": 3.0
+                }
+              },
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "leftTrenchToBalls"
+                }
+              }
+            ]
+          }
+        },
+        {
           "type": "parallel",
           "data": {
             "commands": [
               {
                 "type": "path",
                 "data": {
-                  "pathName": "shootFromStart"
+                  "pathName": "leftIntake"
                 }
               },
               {
                 "type": "named",
                 "data": {
-                  "name": "intakeDown"
+                  "name": "runIntake"
                 }
               }
             ]
@@ -26,7 +51,7 @@
         {
           "type": "named",
           "data": {
-            "name": "fireBall"
+            "name": "stopIntake"
           }
         },
         {
@@ -34,27 +59,21 @@
           "data": {
             "commands": [
               {
-                "type": "wait",
+                "type": "path",
                 "data": {
-                  "waitTime": 3.0
+                  "pathName": "leftShootFromBalls"
                 }
               },
               {
                 "type": "named",
                 "data": {
-                  "name": "stopFeeders"
-                }
-              },
-              {
-                "type": "named",
-                "data": {
-                  "name": "stopBall"
+                  "name": "fireBall"
                 }
               },
               {
                 "type": "wait",
                 "data": {
-                  "waitTime": 0.5
+                  "waitTime": 5.0
                 }
               }
             ]

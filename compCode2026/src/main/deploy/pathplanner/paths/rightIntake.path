@@ -3,29 +3,29 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 3.689714693295292,
-        "y": 0.48333808844507875
+        "x": 7.791269614835947,
+        "y": 1.0
       },
       "prevControl": null,
       "nextControl": {
-        "x": 3.0169044222539223,
-        "y": 0.5221540656205422
+        "x": 7.7887646931013945,
+        "y": 0.7500125495807763
       },
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "rightBalls"
     },
     {
       "anchor": {
-        "x": 3.2498002853067045,
-        "y": 3.7309415121255354
+        "x": 7.791269614835947,
+        "y": 3.420413694721826
       },
       "prevControl": {
-        "x": 3.0535965742741062,
-        "y": 3.5760089339599457
+        "x": 7.787856442049937,
+        "y": 3.6703903941390577
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "rightIntakePost"
     }
   ],
   "rotationTargets": [],
@@ -33,22 +33,22 @@
   "pointTowardsZones": [],
   "eventMarkers": [],
   "globalConstraints": {
-    "maxVelocity": 3.0,
-    "maxAcceleration": 3.0,
-    "maxAngularVelocity": 360.0,
-    "maxAngularAcceleration": 720.0,
+    "maxVelocity": 1.0,
+    "maxAcceleration": 1.0,
+    "maxAngularVelocity": 180.0,
+    "maxAngularAcceleration": 180.0,
     "nominalVoltage": 12.0,
     "unlimited": false
   },
   "goalEndState": {
-    "velocity": 0,
-    "rotation": 0.0
+    "velocity": 2.0,
+    "rotation": 90.0
   },
   "reversed": false,
-  "folder": null,
+  "folder": "rightTrenchAuto",
   "idealStartingState": {
-    "velocity": 0,
-    "rotation": 0.0
+    "velocity": 1.0,
+    "rotation": 90.0
   },
   "useDefaultConstraints": true
 }

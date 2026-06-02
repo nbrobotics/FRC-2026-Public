@@ -5,40 +5,34 @@
     "data": {
       "commands": [
         {
-          "type": "path",
-          "data": {
-            "pathName": "shootFromStart"
-          }
-        },
-        {
-          "type": "sequential",
+          "type": "parallel",
           "data": {
             "commands": [
               {
-                "type": "named",
+                "type": "path",
                 "data": {
-                  "name": "alignToTarget"
-                }
-              },
-              {
-                "type": "wait",
-                "data": {
-                  "waitTime": 0.5
+                  "pathName": "shootFromMiddle"
                 }
               },
               {
                 "type": "named",
                 "data": {
-                  "name": "fireBall"
+                  "name": "intakeDown"
                 }
               }
             ]
           }
         },
         {
+          "type": "named",
+          "data": {
+            "name": "fireBall"
+          }
+        },
+        {
           "type": "wait",
           "data": {
-            "waitTime": 5.0
+            "waitTime": 4.0
           }
         },
         {
@@ -48,46 +42,58 @@
           }
         },
         {
+          "type": "named",
+          "data": {
+            "name": "stopFeeders"
+          }
+        },
+        {
           "type": "path",
           "data": {
-            "pathName": "stationFromShoot"
+            "pathName": "middleToDepot"
+          }
+        },
+        {
+          "type": "parallel",
+          "data": {
+            "commands": [
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "depotCollect"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "runIntake"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "stopIntake"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "depotToShoot"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "fireBall"
           }
         },
         {
           "type": "wait",
           "data": {
-            "waitTime": 5.0
-          }
-        },
-        {
-          "type": "path",
-          "data": {
-            "pathName": "shootFromStation"
-          }
-        },
-        {
-          "type": "sequential",
-          "data": {
-            "commands": [
-              {
-                "type": "named",
-                "data": {
-                  "name": "alignToTarget"
-                }
-              },
-              {
-                "type": "wait",
-                "data": {
-                  "waitTime": 0.5
-                }
-              },
-              {
-                "type": "named",
-                "data": {
-                  "name": "fireBall"
-                }
-              }
-            ]
+            "waitTime": 4.0
           }
         }
       ]

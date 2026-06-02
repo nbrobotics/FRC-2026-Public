@@ -24,6 +24,7 @@ import frc.robot.subsystems.shooter.ShooterSubsystem;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionIO;
 import frc.robot.subsystems.vision.VisionIOPhotonVision;
+import frc.robot.Commands.intakeBalls;
 import frc.robot.Commands.setIntakePivot;
 import frc.robot.Commands.drive.TurnToVisionTarget;
 import frc.robot.Commands.shooter.setShooterStateAuto;
@@ -108,9 +109,10 @@ public class RobotContainer {
                 }
 
                 NamedCommands.registerCommand("fireBall", new setShooterStateAuto(m_shooter, m_intake));
-                NamedCommands.registerCommand("stopBall", new RunCommand(() -> m_shooter.stopShooter(), m_shooter));
+                NamedCommands.registerCommand("stopBall", new RunCommand(() -> m_shooter.setRPM(0), m_shooter));
                 // NamedCommands.registerCommand("stopBall", new setShooterState(m_shooter,
                 // ShooterState.IDLE));
+                NamedCommands.registerCommand("resetGyro", new RunCommand(() -> m_robotDrive.zeroHeading()));
 
                 NamedCommands.registerCommand("stopFeeders", new RunCommand(() -> m_shooter.stopFeeders(), m_shooter));
                 NamedCommands.registerCommand("runFeeders", new RunCommand(() -> m_shooter.runFeeders(), m_shooter));
@@ -158,7 +160,7 @@ public class RobotContainer {
                                                                                 OIConstants.kDriveDeadband),
                                                                 -MathUtil.applyDeadband(m_driverController.getRightX(),
                                                                                 OIConstants.kDriveDeadband),
-                                                                false),
+                                                                true),
                                                 m_robotDrive));
 
                 leds.setDefaultCommand(Commands.run(() -> {
@@ -202,6 +204,9 @@ public class RobotContainer {
                                                 () -> m_robotDrive.zeroHeading(),
                                                 m_robotDrive));
 
+                // new JoystickButton(m_driverController, XboxController.Button.kA.value)
+                //                 .onTrue(new setIntakePivot(m_intake, PivotState.INTAKE_DOWN));
+
                 new Trigger(() -> RobotController.getBatteryVoltage() < 8.5)
                                 .onTrue(new InstantCommand(() -> leds.setLowBattery()));
 
@@ -219,7 +224,7 @@ public class RobotContainer {
                                                                                 OIConstants.kDriveDeadband) / 6,
                                                                 -MathUtil.applyDeadband(m_driverController.getRightX(),
                                                                                 OIConstants.kDriveDeadband) / 6,
-                                                                false),
+                                                                true),
                                                 m_robotDrive));
 
                 new JoystickButton(m_driverController, Button.kR1.value)
@@ -239,14 +244,8 @@ public class RobotContainer {
                                                 m_intake));
 
                 new Trigger(() -> m_driverController.getRightTriggerAxis() > 0.5)
-                                .whileTrue(new RunCommand(
-                                                () -> m_intake.runIntake(),
-                                                m_intake));
+                                .whileTrue(new intakeBalls(m_intake, m_shooter));
 
-                new Trigger(() -> m_driverController.getRightTriggerAxis() == 0)
-                                .whileTrue(new RunCommand(
-                                                () -> m_intake.stopIntake(),
-                                                m_intake));
 
                 new JoystickButton(m_driverController, XboxController.Button.kLeftBumper.value)
                                 .whileTrue(new RunCommand(
