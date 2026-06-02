@@ -45,7 +45,7 @@ The foundation of the robot. Manages the four REV MAXSwerve modules and a CTRE P
 
 **File:** `subsystems/vision/Vision.java`
 
-Processes AprilTag data from one or more Limelights. Feeds accepted pose measurements into the drivetrain's `SwerveDrivePoseEstimator` and provides targeting data (yaw error, distance, shooter RPM) for alignment and shooting.
+Processes AprilTag data from one or more Arducams. Feeds accepted pose measurements into the drivetrain's `SwerveDrivePoseEstimator` and provides targeting data (yaw error, distance, shooter RPM) for alignment and shooting.
 
 **Key interactions:**
 - Pushes pose measurements into `DriveSubsystem` via the `VisionConsumer` callback

@@ -6,29 +6,30 @@ The vision subsystem processes AprilTag data from one or more cameras to provide
 
 | Component | Details |
 |---|---|
-| Cameras | Limelights (configurable, supports multiple) |
+| Cameras | Arducam (connected to coprocessor) |
+| Vision pipeline | PhotonVision |
 | AprilTag pipeline | MegaTag1 (single-tag) and MegaTag2 (multi-tag) |
-| Pose estimation | `LimelightHelpers` + `VisionIO` interface layer |
+| Pose estimation | `VisionIO` interface layer + `LimelightHelpers`-style pose observations |
 | Logging | AdvantageKit (`Logger.recordOutput`) |
 
 ## How it works
 
-The `Vision` subsystem takes an array of `VisionIO` interfaces at construction — one per camera. Each loop, it reads pose estimates and raw fiducial data from every camera, validates them, and forwards accepted measurements to the drivetrain's pose estimator via a `VisionConsumer` callback.
+The `Vision` subsystem takes an array of `VisionIO` interfaces at construction — one per camera. Each loop, it reads pose estimates and raw fiducial data from every camera, validates them against the active `VisionMode`, and forwards accepted measurements to the drivetrain's pose estimator via a `VisionConsumer` callback.
 
 ```java
 // In RobotContainer — vision feeds directly into the drive subsystem
 Vision vision = new Vision(
     driveSubsystem::addVisionData,
-    new VisionIOLimelight("limelight-front"),
-    new VisionIOLimelight("limelight-back")
+    new VisionIOPhotonVision("arducam-front"),
+    new VisionIOPhotonVision("arducam-back")
 );
 ```
 
-The `VisionConsumer` is a functional interface — any method that accepts `List<VisionMeasurement>` can be passed in. This keeps vision decoupled from the drivetrain.
+The `VisionConsumer` is a functional interface — any method that accepts `List<VisionMeasurement>` can be passed in. This keeps vision completely decoupled from the drivetrain.
 
 ## MegaTag1 vs MegaTag2
 
-The subsystem always prefers **MegaTag2** (multi-tag localization) over **MegaTag1** (single-tag). MegaTag2 is more accurate because it uses multiple tags simultaneously to constrain the pose estimate.
+PhotonVision provides two pose estimation strategies. The subsystem always prefers **MegaTag2** (multi-tag) over **MegaTag1** (single-tag):
 
 | | MegaTag1 | MegaTag2 |
 |---|---|---|
@@ -36,7 +37,7 @@ The subsystem always prefers **MegaTag2** (multi-tag localization) over **MegaTa
 | Accuracy | Lower | Higher |
 | When used | MegaTag2 unavailable | Preferred |
 
-Whenever a method needs a pose or fiducial data, it checks MegaTag2 first and falls back to MegaTag1 automatically.
+Whenever a method needs a pose or fiducial data, it checks MegaTag2 first and falls back to MegaTag1 automatically. If neither is available (no tags in view), the method returns `Optional.empty()` or `OptionalDouble.empty()`.
 
 ## Pose estimation pipeline
 
@@ -48,7 +49,10 @@ Each loop in `periodic()`:
 4. Measurements are sorted by timestamp before being sent to ensure the estimator receives them in order
 
 !!! note "Real vs simulation"
-    Observation processing branches based on `Constants.currentMode`. In simulation, accepted/rejected tag poses and robot poses are all logged to AdvantageKit for visualization. On the real robot, only accepted measurements are forwarded to the estimator.
+    Observation processing branches based on `Constants.currentMode`. In simulation, accepted/rejected tag poses and robot poses are all logged to AdvantageKit for visualization in AdvantageScope. On the real robot, only accepted measurements are forwarded to the estimator.
+
+!!! warning "Camera disconnection"
+    Each camera gets a WPILib `Alert` that fires automatically in the Driver Station if the camera stops sending data. If you're seeing phantom pose jumps, check whether a camera has silently disconnected — the alert should catch it, but it's worth verifying in PhotonVision's web UI as well.
 
 ## Targeting methods
 
@@ -62,7 +66,7 @@ OptionalDouble yaw = vision.getTargetYawErrorRadians();
 yaw.ifPresent(err -> driveSubsystem.calculateSnapOmega(err));
 ```
 
-Used by alignment commands to drive the robot's heading toward the target.
+Used by alignment commands to rotate the robot toward the target.
 
 ### `getDistanceToTargetMeters()`
 Returns the Euclidean distance on the field plane from the robot to the closest visible AprilTag.
@@ -88,45 +92,43 @@ shooterSubsystem.setVisionRPM(rpm);
 ```
 
 !!! warning "Efficiency constant"
-    The `efficiency` value (0.367) is experimentally determined and specific to this robot's flywheels and game piece. If you change wheels, game pieces, or shooter geometry, this value needs to be re-tuned by testing at known distances.
+    The `efficiency` value (0.367) is experimentally determined and specific to this robot's flywheels and game piece. If you change wheels, game pieces, or shooter geometry, re-tune this by shooting at known distances and adjusting until it's accurate.
 
 ## Ready-to-shoot check
 
 Every loop, `periodic()` evaluates whether the robot is in a valid state to shoot and publishes the result to SmartDashboard:
 
-```java
-boolean readyToShoot =
-    distance is present AND
-    yaw error is present AND
-    distance >= SHOOT_RANGE_MIN AND
-    distance <= SHOOT_RANGE_MAX AND
-    |yaw error| <= SHOOT_YAW_TOLERANCE;
-```
+- A target is visible (distance and yaw error are both present)
+- Distance is within `SHOOT_RANGE_MIN` and `SHOOT_RANGE_MAX`
+- Yaw error is within `SHOOT_YAW_TOLERANCE`
 
-The thresholds `SHOOT_RANGE_MIN`, `SHOOT_RANGE_MAX`, and `SHOOT_YAW_TOLERANCE` are defined in `Constants.ShooterConstants`.
+The thresholds are defined in `Constants.ShooterConstants`.
 
-!!! warning "Known bug"
-    The `readyToShoot` check in `periodic()` writes to a **local variable**, not the class field `this.readyToShoot`. This means `isReadyToShoot()` always returns `false`. To fix, change the line in `periodic()` to assign to `this.readyToShoot` instead of declaring a new local variable.
+!!! danger "Known bug — isReadyToShoot() always returns false"
+    The `readyToShoot` check in `periodic()` writes to a **local variable** instead of the class field `this.readyToShoot`. As a result, `isReadyToShoot()` always returns `false`. Fix it by changing the assignment in `periodic()` from:
+    ```java
+    boolean readyToShoot = ...
+    ```
+    to:
+    ```java
+    this.readyToShoot = ...
+    ```
 
 ## Pose lookup methods
 
-| Method | What it returns |
+| Method | Returns |
 |---|---|
-| `getBestVisionPose()` | Best available robot pose estimate (MegaTag2 preferred) |
-| `getBestTagPose2d()` | Field-relative pose of the closest visible tag |
-| `getTagPose2d(int tagId)` | Field-relative pose of a specific tag by ID, or null if not visible |
+| `getBestVisionPose()` | Best available robot pose estimate (`Optional<Pose2d>`) — MegaTag2 preferred |
+| `getBestTagPose2d()` | Field-relative pose of the closest visible tag, or `null` if none |
+| `getTagPose2d(int tagId)` | Field-relative pose of a specific tag by ID, or `null` if not visible |
 
-`getBestVisionPose()` is used before pathfinding commands to snap odometry to the best known robot position before PathPlanner generates a path.
-
-## Camera disconnection alerts
-
-Each camera gets a WPILib `Alert` that fires automatically if the camera stops sending data. These appear in the Driver Station and AdvantageScope. No action is needed in code — they update every loop.
+`getBestVisionPose()` is called before pathfinding commands to snap odometry to the best known robot position before PathPlanner generates a path.
 
 ## AdvantageKit logging
 
-All vision data is logged under `Vision/Camera{N}` and `Vision/Summary`:
+All vision data is logged under `Vision/Camera{N}` per camera and `Vision/Summary` for the combined result:
 
-| Path | Contents |
+| Path suffix | Contents |
 |---|---|
 | `.../TagPoses` | All detected tag poses |
 | `.../TagPosesAccepted` | Tags from accepted measurements |
@@ -135,19 +137,31 @@ All vision data is logged under `Vision/Camera{N}` and `Vision/Summary`:
 | `.../RobotPosesAccepted` | Robot poses from accepted measurements |
 | `.../RobotPosesRejected` | Robot poses from rejected measurements |
 
+Open these in AdvantageScope's 3D field view to visualize which measurements are being accepted or rejected in real time.
+
 ## SmartDashboard outputs
 
 | Key | Description |
 |---|---|
-| `Vision/DistanceToTarget_m` | Distance to closest tag in meters (-1 if none) |
+| `Vision/DistanceToTarget_m` | Distance to closest tag in meters (-1 if none visible) |
 | `Vision/TargetShooterRPM` | Calculated flywheel RPM for current distance |
 | `Vision/YawError_rad` | Yaw error to target in radians |
 | `Vision/YawError_deg` | Yaw error to target in degrees |
-| `Vision/ReadyToShoot` | Whether robot is in range and aligned to shoot |
+| `Vision/ReadyToShoot` | Whether robot is in range and aligned (see bug note above) |
+
+## PhotonVision configuration
+
+Camera pipelines must be configured in PhotonVision's web UI before the vision subsystem will produce valid results. Key settings to verify:
+
+- AprilTag pipeline is active (not a color pipeline)
+- Field layout is set to the correct year's layout
+- Camera resolution and exposure are tuned for the lighting conditions at your venue
+
+!!! tip
+    PhotonVision's web UI is accessible at `http://photonvision.local:5800` when connected to the robot network. If you have multiple cameras, each coprocessor gets its own address — check your network config if one isn't showing up.
 
 ## Known issues & future improvements
 
-- [ ] **`isReadyToShoot()` always returns `false`** — `periodic()` writes to a local variable instead of `this.readyToShoot`. This is a one-line fix.
-- [ ] `getBestTagPose2d()` returns `null` when no tag is visible rather than an `Optional` — callers need to null-check. Consider returning `Optional<Pose2d>` for consistency with the rest of the codebase.
-- [ ] `getTagPose2d(int tagId)` also returns `null` on miss — same issue.
-- [ ] The `VisionMode` is hardcoded to `VisionMode.MA` at the top of the class. If you want to switch modes at runtime or per-match, this needs to be made configurable.
+- [ ] **`isReadyToShoot()` always returns `false`** — see the bug callout above, one-line fix.
+- [ ] `getBestTagPose2d()` and `getTagPose2d()` return `null` on miss rather than `Optional<Pose2d>` — callers must null-check. Consider refactoring to `Optional` for consistency.
+- [ ] `VisionMode` is hardcoded to `VisionMode.MA` — make it configurable if you want to switch strategies per-match or per-field.
