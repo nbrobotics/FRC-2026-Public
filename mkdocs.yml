@@ -1,6 +1,6 @@
 site_name: Team 8767 Robot Docs
 site_description: Programming documentation for our FRC robot
-site_url: https://nbrobotics.github.io/2025-2026_Competition/
+site_url: https://nbrobotics.github.io/FRC-2026-Public/
 
 theme:
   name: material
@@ -28,8 +28,8 @@ theme:
   icon:
     repo: fontawesome/brands/github
 
-repo_name: nbrobotics/2025-2026_Competition
-repo_url: https://github.com/nbrobotics/2025-2026_Competition
+repo_name: nbrobotics/FRC-2026-Public
+repo_url: https://github.com/nbrobotics/FRC-2026-Public
 
 markdown_extensions:
   - admonition
