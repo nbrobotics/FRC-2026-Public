@@ -1,0 +1,1 @@
+# Please navigate to the Github Pages link to access the documentation for FRC 8767's REBUILT season!
