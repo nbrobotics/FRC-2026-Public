@@ -149,7 +149,7 @@ public class ShooterSubsystem extends SubsystemBase {
     }
 
     public void unjamFeeders() {
-        backFeeder.set(0.15);
+        backFeeder.set(0.45);
         frontFeeder.set(0.65);
     }
 
@@ -159,6 +159,17 @@ public class ShooterSubsystem extends SubsystemBase {
 
     }
 
+    public void outtake() {
+        frontFeeder.set(0.15);
+    }
+
+    public void autoShoot(double rpm) {
+        shooter1PID.setSetpoint(-rpm, SparkMax.ControlType.kMAXMotionVelocityControl);
+        shooter2PID.setSetpoint(rpm, SparkMax.ControlType.kMAXMotionVelocityControl);
+        backFeeder.set(ShooterConstants.feederPower * 1.5);
+        frontFeeder.set(-0.55);
+    }
+
     public void reverseShooter() {
         shooterMotor1.set(0.45);
         shooterMotor2.set(-0.45);
@@ -166,8 +177,8 @@ public class ShooterSubsystem extends SubsystemBase {
 
 
     public void stopShooter() {
-        shooterMotor1.set(0);
-        shooterMotor2.set(0);
+        shooter1PID.setSetpoint(-0, SparkMax.ControlType.kMAXMotionVelocityControl);
+        shooter2PID.setSetpoint(0, SparkMax.ControlType.kMAXMotionVelocityControl);
     }
 
     public void stopFeeders() {

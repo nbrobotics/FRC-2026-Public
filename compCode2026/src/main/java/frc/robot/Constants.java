@@ -122,7 +122,7 @@ public final class Constants {
     public static final double IDLE = 0.0;
     public static final double PASSING = 2000;
     public static final double SHORT_SHOT = 2750;
-    public static final double LONG_SHOT = 3250;
+    public static final double LONG_SHOT = 3175;
 
     // TODO: Add hood angles later if needed
     public enum ShooterState {
@@ -180,7 +180,7 @@ public final class Constants {
     public static final double pivotMaxAccel = 400; // degrees per second squared
     public static final double pivotAllowedErr = 0.02; // degrees
 
-    public static final double INTAKE_DOWN = 34;
+    public static final double INTAKE_DOWN = 33;
     public static final double INTAKE_UP = 1.2;
     public static final double OSCILLATE1 = 20.0;
     
